@@ -6,6 +6,10 @@ TARGET = bin/kamus_app
 SRC_DIRS = src libs/imgui
 
 SRCS = src/main.cpp \
+       src/Dictionary.cpp \
+       src/EggEvents.cpp \
+       src/UiTheme.cpp \
+       src/WebUi.cpp \
        libs/imgui/imgui.cpp \
        libs/imgui/imgui_draw.cpp \
        libs/imgui/imgui_tables.cpp \

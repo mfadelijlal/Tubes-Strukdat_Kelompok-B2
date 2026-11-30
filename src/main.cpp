@@ -1,219 +1,148 @@
-#include <algorithm>
-#include <cctype>
-#include <fstream>
+#include <SDL.h>
+
+#include <ctime>
+#include <cstdlib>
 #include <iostream>
 #include <string>
 
-#include "EasterEgg.hpp"
+#include "imgui.h"
+#include "imgui_impl_sdl2.h"
+#include "imgui_impl_sdlrenderer2.h"
+
+#include "Dictionary.hpp"
 #include "RedBlackTree.hpp"
+#include "UiTheme.hpp"
+#include "WebUi.hpp"
 
-class SecretEgg : public EasterEgg {
-private:
-    std::string trigger;
-
-public:
-    explicit SecretEgg(const std::string& phrase) : trigger(phrase) {}
-
-    void render() const override {
-        std::cout << "\n[SECRET EASTER EGG UNLOCKED]\n";
-        if (trigger == "gg ez") {
-            std::cout << "GG EZ? Victory dance unlocked. Respect lawan juga!\n";
-        } else if (trigger == "one tap") {
-            std::cout << "ONE TAP! Headshot sempurna. Akurasi +100.\n";
-        } else if (trigger == "boss fight") {
-            std::cout << "BOSS FIGHT! Boss muncul. Panggil party-mu!\n";
-        } else {
-            std::cout << "↑ ↑ ↓ ↓ ← → ← → - Kode rahasia ditemukan!\n";
-        }
-    }
-};
-
-static bool searchSecretEgg(const std::string& input) {
-    if (input != "gg ez" && input != "one tap" &&
-        input != "boss fight" && input != "konami code")
-        return false;
-
-    SecretEgg egg(input);
-    egg.render();
-    return true;
+namespace {
+constexpr int kWindowWidth = 1100;
+constexpr int kWindowHeight = 750;
 }
 
-static std::string trim(const std::string& text) {
-    std::size_t start = 0;
-    while (start < text.size() && std::isspace(static_cast<unsigned char>(text[start])))
-        ++start;
-    std::size_t end = text.size();
-    while (end > start && std::isspace(static_cast<unsigned char>(text[end - 1])))
-        --end;
-    return text.substr(start, end - start);
-}
+int main(int argc, char* argv[]) {
+    (void)argc;
+    (void)argv;
 
-static std::string lowercase(std::string text) {
-    std::transform(text.begin(), text.end(), text.begin(),
-        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    return text;
-}
+    std::srand(static_cast<unsigned>(std::time(nullptr)));
 
-static void printEntry(const std::string& key, const std::string& meaning) {
-    std::cout << "  " << key << " -> " << meaning << '\n';
-}
-
-static bool seedDictionary(RedBlackTree& tree, std::string& dataPath) {
-    std::ifstream input(dataPath);
-    if (!input) {
-        input.clear();
-        dataPath = "../data/gaming_terms.txt";
-        input.open(dataPath);
-    }
-    if (!input) {
-        input.clear();
-        dataPath = "../../data/gaming_terms.txt";
-        input.open(dataPath);
-    }
-    if (!input) {
-        std::cerr << "Tidak dapat membuka file kamus: data/gaming_terms.txt\n";
-        return false;
-    }
-
-    std::string line;
-    std::size_t lineNumber = 0;
-    std::size_t entryCount = 0;
-    while (std::getline(input, line)) {
-        ++lineNumber;
-        if (trim(line).empty())
-            continue;
-
-        const std::size_t separator = line.find('|');
-        if (separator == std::string::npos) {
-            std::cerr << "Format file kamus salah pada baris " << lineNumber << ".\n";
-            return false;
-        }
-
-        const std::string key = lowercase(trim(line.substr(0, separator)));
-        const std::string meaning = trim(line.substr(separator + 1));
-        if (key.empty() || meaning.empty()) {
-            std::cerr << "Istilah atau arti kosong pada baris " << lineNumber << ".\n";
-            return false;
-        }
-
-        tree.insert(key, meaning);
-        ++entryCount;
-    }
-
-    if (input.bad()) {
-        std::cerr << "Gagal membaca file kamus: " << dataPath << '\n';
-        return false;
-    }
-    if (entryCount == 0) {
-        std::cerr << "File kamus tidak berisi istilah: " << dataPath << '\n';
-        return false;
-    }
-    return true;
-}
-
-static bool appendDictionaryEntry(const std::string& dataPath,
-                                  const std::string& key,
-                                  const std::string& meaning) {
-    std::ofstream output(dataPath, std::ios::app);
-    if (!output) {
-        std::cerr << "Tidak dapat menulis ke file kamus: " << dataPath << '\n';
-        return false;
-    }
-
-    output << key << '|' << meaning << '\n';
-    if (!output) {
-        std::cerr << "Gagal menyimpan istilah ke file kamus.\n";
-        return false;
-    }
-    return true;
-}
-
-static void clearScreen() {
-    std::cout << "\033[2J\033[H";
-}
-
-int main() {
-    RedBlackTree gaming;
-    std::string dictionaryPath = "data/gaming_terms.txt";
-    if (!seedDictionary(gaming, dictionaryPath))
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) != 0) {
+        std::cerr << "SDL Error: " << SDL_GetError() << std::endl;
         return 1;
+    }
 
-    while (true) {
-        clearScreen();
-        std::cout << "========================================\n";
-        std::cout << "          GAMERS ASSEMBLE\n";
-        std::cout << "========================================\n";
-        std::cout << "1. Cari istilah gaming\n";
-        std::cout << "2. Tampilkan seluruh istilah\n";
-        std::cout << "3. Tambah istilah baru\n";
-        std::cout << "4. Keluar\n";
-        std::cout << "\nPilihan: ";
+    SDL_Window* window = SDL_CreateWindow(
+        "Gamers Assemble",
+        SDL_WINDOWPOS_CENTERED,
+        SDL_WINDOWPOS_CENTERED,
+        kWindowWidth,
+        kWindowHeight,
+        SDL_WINDOW_SHOWN
+    );
 
-        std::string choice;
-        std::getline(std::cin, choice);
-        choice = trim(choice);
+    if (!window) {
+        std::cerr << "Window Error: " << SDL_GetError() << std::endl;
+        SDL_Quit();
+        return 1;
+    }
 
-        if (choice == "1") {
-            std::cout << "\nMasukkan istilah: ";
-            std::string input;
-            std::getline(std::cin, input);
-            input = lowercase(trim(input));
+    SDL_SetWindowResizable(window, SDL_FALSE);
+    SDL_SetWindowMinimumSize(window, kWindowWidth, kWindowHeight);
+    SDL_SetWindowMaximumSize(window, kWindowWidth, kWindowHeight);
 
-            std::string meaning;
-            EasterEgg* gimmick = nullptr;
-            if (searchSecretEgg(input)) {
-                std::cout << "\nKamu menemukan event rahasia!\n";
-            } else if (gaming.search(input, meaning, gimmick)) {
-                std::cout << "\nHasil: " << input << " -> " << meaning << '\n';
-                if (gimmick)
-                    gimmick->render();
-            } else {
-                std::cout << "\nIstilah \"" << input << "\" tidak ditemukan.\n";
-            }
-            std::cout << "\nTekan Enter untuk kembali...";
-            std::getline(std::cin, input);
-        } else if (choice == "2") {
-            std::cout << "\nDaftar istilah gaming:\n";
-            gaming.forEach(printEntry);
-            std::cout << "\nTekan Enter untuk kembali...";
-            std::string input;
-            std::getline(std::cin, input);
-        } else if (choice == "3") {
-            std::cout << "\nIstilah: ";
-            std::string key;
-            std::getline(std::cin, key);
-            std::cout << "Arti: ";
-            std::string meaning;
-            std::getline(std::cin, meaning);
-            key = lowercase(trim(key));
-            meaning = trim(meaning);
+    SDL_Renderer* renderer = SDL_CreateRenderer(
+        window,
+        -1,
+        SDL_RENDERER_PRESENTVSYNC | SDL_RENDERER_ACCELERATED
+    );
 
-            if (key.empty() || meaning.empty())
-                std::cout << "\nIstilah dan arti tidak boleh kosong.\n";
-            else if (key.find('|') != std::string::npos ||
-                     meaning.find('|') != std::string::npos)
-                std::cout << "\nIstilah dan arti tidak boleh mengandung karakter |.\n";
-            else {
-                std::string existingMeaning;
-                EasterEgg* existingGimmick = nullptr;
-                if (gaming.search(key, existingMeaning, existingGimmick)) {
-                    std::cout << "\nIstilah sudah ada di kamus.\n";
-                } else if (appendDictionaryEntry(dictionaryPath, key, meaning)) {
-                    gaming.insert(key, meaning);
-                    std::cout << "\nIstilah berhasil ditambahkan dan disimpan.\n";
+    if (!renderer) {
+        renderer = SDL_CreateRenderer(
+            window,
+            -1,
+            SDL_RENDERER_SOFTWARE
+        );
+    }
+
+    if (!renderer) {
+        std::cerr << "Renderer Error: " << SDL_GetError() << std::endl;
+
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+
+        return 1;
+    }
+
+    IMGUI_CHECKVERSION();
+
+    ImGui::CreateContext();
+
+    ImGuiIO& io = ImGui::GetIO();
+    io.IniFilename = nullptr;
+
+    UiTheme::init();
+
+    ImGui_ImplSDL2_InitForSDLRenderer(window, renderer);
+    ImGui_ImplSDLRenderer2_Init(renderer);
+
+    RedBlackTree gaming;
+
+    loadDictionary(gaming, findDataPath());
+
+    bool running = true;
+
+    while (running) {
+        SDL_Event event;
+
+        while (SDL_PollEvent(&event)) {
+            ImGui_ImplSDL2_ProcessEvent(&event);
+
+            if (event.type == SDL_QUIT)
+                running = false;
+
+            if (event.type == SDL_WINDOWEVENT) {
+                if (event.window.event == SDL_WINDOWEVENT_CLOSE)
+                    running = false;
+
+                if (event.window.event == SDL_WINDOWEVENT_RESIZED ||
+                    event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
+                    int width = 0;
+                    int height = 0;
+                    SDL_GetWindowSize(window, &width, &height);
+
+                    if (width != kWindowWidth || height != kWindowHeight)
+                        SDL_SetWindowSize(window, kWindowWidth, kWindowHeight);
                 }
             }
-            std::cout << "\nTekan Enter untuk kembali...";
-            std::string input;
-            std::getline(std::cin, input);
-        } else if (choice == "4") {
-            std::cout << "\nGG! Sampai jumpa, gamer.\n";
-            break;
-        } else {
-            std::cout << "\nPilihan tidak valid.\n";
-            std::string input;
-            std::getline(std::cin, input);
         }
+
+        ImGui_ImplSDL2_NewFrame();
+        ImGui_ImplSDLRenderer2_NewFrame();
+        ImGui::NewFrame();
+
+        renderWebUi(gaming);
+
+        ImGui::Render();
+
+        SDL_SetRenderDrawColor(renderer, 15, 12, 38, 255);
+        SDL_RenderClear(renderer);
+
+        ImGui_ImplSDLRenderer2_RenderDrawData(
+            ImGui::GetDrawData(),
+            renderer
+        );
+
+        SDL_RenderPresent(renderer);
     }
+
+    ImGui_ImplSDLRenderer2_Shutdown();
+    ImGui_ImplSDL2_Shutdown();
+
+    ImGui::DestroyContext();
+
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+
+    SDL_Quit();
+
     return 0;
 }

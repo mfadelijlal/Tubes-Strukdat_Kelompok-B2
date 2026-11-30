@@ -27,19 +27,22 @@ Istilah kamus biasa hanya menampilkan penjelasan. Easter Egg layar penuh hanya m
 
 Cari kata rahasia tersebut untuk memunculkan animasi Easter Egg yang memenuhi layar. Di versi web, keluar dengan tombol **EXIT** atau `Esc`.
 
-## Build dan Jalankan
+## Build dan Jalankan (Desktop C++)
 
-Jalankan perintah dari root proyek agar aplikasi dapat menemukan file kamus bersama.
+Prasyarat: `g++` dengan C++17 dan SDL2 (mis. paket `libsdl2-dev`). Dear ImGui sudah disertakan di `libs/`.
 
-```powershell
-g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp -o kamus_app.exe
-.\kamus_app.exe
+Jalankan dari root proyek agar aplikasi dapat menemukan file kamus bersama.
+
+```bash
+make
+make run
 ```
+
+Aplikasi desktop merender ulang tampilan versi web memakai SDL2 + Dear ImGui: latar ungu dengan scanline, kolom pencarian neon, kartu hasil, dan overlay Easter Egg layar penuh. Keluar dari overlay dengan tombol **EXIT** atau `Esc`.
 
 ## Versi Web
 
 Halaman awal menampilkan kolom pencarian di tengah. Penjelasan istilah tampil setelah pencarian dilakukan.
-Istilah baru yang ditambahkan dari menu C++ disimpan ke file bersama; muat ulang halaman web untuk melihatnya.
 
 ```powershell
 python -m http.server 8080

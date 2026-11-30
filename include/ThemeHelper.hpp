@@ -2,19 +2,11 @@
 
 #include "../libs/imgui/imgui.h"
 
-/**
- * ============================================================================
- * THEME HELPER: CONTOH PRESET WARNA & STYLING SESUAI TEMA KELOMPOK
- * ============================================================================
- * Mahasiswa WAJIB memodifikasi tampilan UI agar sesuai dengan identitas tema.
- * Jangan biarkan aplikasi menggunakan tema abu-abu default!
- */
 class ThemeHelper {
 public:
-    // Tema 1: The Programmer's Nightmare (Hacker Green / Matrix Terminal)
     static void applyProgrammerTheme() {
         ImGuiStyle& style = ImGui::GetStyle();
-        style.WindowRounding = 0.0f; // Sudut lancip kaku ala terminal
+        style.WindowRounding = 0.0f;
         style.FrameRounding = 0.0f;
         style.FrameBorderSize = 1.0f;
 
@@ -38,7 +30,7 @@ public:
         ImVec4* colors = style.Colors;
         colors[ImGuiCol_WindowBg]       = ImVec4(0.08f, 0.04f, 0.15f, 1.00f); // Ungu gelap
         colors[ImGuiCol_Text]           = ImVec4(0.00f, 0.95f, 1.00f, 1.00f); // Cyan neon
-        colors[ImGuiCol_Border]         = ImVec4(1.00f, 0.00f, 0.50f, 0.80f); // Hot pink border
+
         colors[ImGuiCol_FrameBg]        = ImVec4(0.15f, 0.08f, 0.25f, 1.00f);
         colors[ImGuiCol_Button]         = ImVec4(0.80f, 0.00f, 0.45f, 1.00f);
         colors[ImGuiCol_ButtonHovered]  = ImVec4(1.00f, 0.10f, 0.60f, 1.00f);
