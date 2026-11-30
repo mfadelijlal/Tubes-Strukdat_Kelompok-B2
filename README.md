@@ -45,4 +45,4 @@ Istilah baru yang ditambahkan dari menu C++ disimpan ke file bersama; muat ulang
 python -m http.server 8080
 ```
 
-Buka `http://localhost:8080/web/`.
+Buka `http://127.0.0.1:8765/web/`.
