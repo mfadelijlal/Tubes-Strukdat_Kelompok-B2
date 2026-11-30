@@ -1,226 +1,38 @@
-# 📘 Panduan Tugas Besar: Kamus Gimmick C++ (GUI & Easter Egg)
+# Gamers Assemble
 
-Selamat datang di repositori resmi **Tugas Besar Praktikum Struktur Data**.
+Kamus istilah gaming dan esports dwibahasa menggunakan C++17 dan Red-Black Tree buatan sendiri.
 
-Tugas besar ini menantang setiap kelompok untuk membangun aplikasi desktop **Kamus Gimmick Dwibahasa (Indonesia ⇄ Inggris)** menggunakan bahasa **C++**. Aplikasi ini dilengkapi dengan antarmuka grafis (**GUI**) dan mekanisme **Easter Egg (Gimmick)** yang akan memicu aksi visual tersembunyi (gambar meme, audio, animasi teks, atau efek khusus) ketika kata-kata tertentu dimasukkan.
+## Isi Kamus
 
----
+Terdapat 20 istilah: `clutch`, `smurf`, `rage quit`, `nerf`, `afk`, `gank`, `respawn`, `buff`, `lag`, `ping`, `carry`, `camping`, `grind`, `meta`, `rank`, `objective`, `farming`, `feed`, `noob`, dan `cooldown`.
 
-## 🎯 Tujuan Pembelajaran
-1. **Pemahaman Pointer & Alokasi Memori**: Mengelola alokasi memori dinamis (`new` / `delete`) secara manual tanpa memory leak.
-2. **Implementasi Struktur Data Tingkat Lanjut Mandiri (*From Scratch*)**:
-   - Membangun **Red-Black Tree (RBT)** lengkap dengan operasi rotasi dan penyeimbangan (*balancing*), **ATAU**
-   - Membangun **Custom Hash Map** lengkap dengan fungsi hash, resolusi tabrakan (*collision handling*), dan *dynamic rehashing*.
-3. **Penerapan Object-Oriented Programming (OOP) C++**: Memanfaatkan konsep *Inheritance* dan *Polymorphism* (Abstract Class / Virtual Functions) untuk mengelola aneka ragam aksi Easter Egg secara modular.
-4. **Pengembangan GUI Modern C++**: Menghubungkan logika algoritma dengan antarmuka visual berbasis desktop.
+## Easter Egg
 
----
+Istilah kamus tertentu memunculkan kejutan layar penuh di versi web:
+- `clutch` atau `carry`: Mission Passed
+- `rage quit`: Defeat screen
+- `respawn`: karakter pixel respawn
+- `gank`: mini-game refleks 5 detik
 
-## ⚠️ Aturan Ketat (Non-Negotiable)
-- **DILARANG KERAS** menggunakan kontainer bawaan C++ STL seperti `std::map`, `std::unordered_map`, `std::set`, atau `std::multimap` untuk struktur data utama kamus!
-- Seluruh struktur data pencarian wajib diimplementasikan dari nol menggunakan class/struct, pointer, dan algoritma penyeimbangan/hashing buatan kelompok sendiri.
-- Penggunaan library STL lain yang diperbolehkan hanyalah: `std::string`, `std::vector` (hanya untuk penampung sekunder/buffer data non-kamus), `std::ifstream` (file I/O), dan `std::cout`.
+Kata rahasia tambahan yang bukan bagian dari 20 istilah kamus:
+- `gg ez`
+- `one tap`
+- `boss fight`
+- `konami code`
 
----
+Cari kata rahasia tersebut untuk memunculkan overlay Easter Egg. Di versi web, tutup overlay dengan tombol **LANJUTKAN**, tombol `×`, atau `Esc`.
 
-## 👥 Pembagian 9 Kelompok & 9 Tema Unik
+## Build dan Jalankan
 
-Untuk menjamin orisinalitas dan mencegah kesamaan antar kelompok, kelas dibagi menjadi **9 Kelompok** dengan **9 Tema Kamus Unik** serta alokasi struktur data seimbang:
-
-| No | Kelompok | Tema Kamus | Struktur Data Utama | Karakteristik & Vibes UI |
-|:---:|:---:|:---|:---:|:---|
-| **1** | Kelompok 1 | **The Programmer's Nightmare** *(Istilah Coding & IT ⇄ Indo)* | **Red-Black Tree** | Dark Mode, Matrix green terminal, hacker aesthetic. |
-| **2** | Kelompok 2 | **Gamers Assemble** *(Istilah Gaming & Esports ⇄ Indo)* | **Red-Black Tree** | Retro 8-bit, neon cyberpunk, game HUD layout. |
-| **3** | Kelompok 3 | **Jaksel Overthinking** *(Slang Gaul Jaksel ⇄ English Baku)* | **Red-Black Tree** | Minimalist aesthetic, warna pastel Instagrammable. |
-| **4** | Kelompok 4 | **Wibu & Otaku Sanctuary** *(Istilah Anime/Manga ⇄ Indo)* | **Red-Black Tree** | Manga panel style, speed lines komik jepang. |
-| **5** | Kelompok 5 | **Campus Survival Guide** *(Derita Mahasiswa & Kuliah ⇄ English)* | **Red-Black Tree** | Sticky notes, binder bergaris, panic boss key. |
-| **6** | Kelompok 6 | **Gen-Z Brainrot** *(Slang Internet Gen-Z ⇄ Bahasa Baku)* | **Custom Hash Map** | Vibrant TikTok style, meme sound effects, chaotic font. |
-| **7** | Kelompok 7 | **Medical Emergency** *(Istilah Medis & Kedokteran ⇄ Bahasa Awam)* | **Custom Hash Map** | Monitor EKG pasien, putih-cyan steril, grafik denyut. |
-| **8** | Kelompok 8 | **To The Moon** *(Kripto, Saham & Finansial ⇄ Indo)* | **Custom Hash Map** | Candlestick bursa saham, roket to the moon, money fx. |
-| **9** | Kelompok 9 | **Chef's Kitchen** *(Kuliner Dunia & Masak ⇄ Bahasa Warung)* | **Custom Hash Map** | Papan kayu restoran, oranye-cokelat hangat, api masakan. |
-
----
-
-## 💡 Rincian Spesifikasi Setiap Tema (CONTOH DAN TIDAK BOLEH SAMA)
-
-### Kelompok 1: *The Programmer's Nightmare*
-- **Contoh Kata Kunci**: `segfault`, `merge conflict`, `spaghetti code`, `production`, `revisi`, `memory leak`, `infinite loop`.
-- **Ide Easter Egg**:
-  - Simulasi *Fake Blue Screen of Death (BSOD)* di area gimmick.
-  - Efek teks Matrix berjatuhan hijau terang.
-  - Meme StackOverflow / meme *"It works on my machine"*.
-
-### Kelompok 2: *Gamers Assemble*
-- **Contoh Kata Kunci**: `clutch`, `smurf`, `rage quit`, `nerf`, `afk`, `gank`, `respawn`.
-- **Ide Easter Egg**:
-  - Suara audio *"Mission Passed - Respect +"* atau suara *"Defeat"*.
-  - Animasi pixel art karakter game bergerak.
-  - Mini-game refleks 5 detik (tombol bergerak yang harus diklik).
-
-### Kelompok 3: *Jaksel Overthinking*
-- **Contoh Kata Kunci**: `which is`, `literally`, `salty`, `ghosting`, `spill`, `burnout`, `prefer`.
-- **Ide Easter Egg**:
-  - Suara potongan audio podcaster *"Ya gitu deh ya..."*.
-  - Efek layar bergoyang (*shake screen*) saat kata `salty` atau `burnout`.
-  - Gambar meme secangkir kopi senja dengan kutipan sarkas.
-
-### Kelompok 4: *Wibu & Otaku Sanctuary*
-- **Contoh Kata Kunci**: `isekai`, `tsundere`, `nakama`, `chuu2byou`, `senpai`, `wibu`, `waifu`.
-- **Ide Easter Egg**:
-  - Sound effect *"Nani?!"* atau efek lagu meme Jojo *"To be continued"*.
-  - Garis efek kecepatan (*speed lines*) anime di panel visual.
-  - Pop-up gambar karakter anime dengan ekspresi lucu.
-
-### Kelompok 5: *Campus Survival Guide*
-- **Contoh Kata Kunci**: `titip absen`, `dospem`, `sks`, `plagiasi`, `skripsi`, `semhas`, `revisi`.
-- **Ide Easter Egg**:
-  - Suara instrumen horor saat mencari kata `dospem` atau `revisi`.
-  - **Fitur "Boss Key"**: tombol darurat yang jika ditekan langsung menyamarkan aplikasi menjadi spreadsheet Excel palsu.
-  - Meme tangisan mahasiswa semester akhir.
-
-### Kelompok 6: *Gen-Z Brainrot*
-- **Contoh Kata Kunci**: `skibidi`, `rizz`, `sigma`, `gyatt`, `fanum tax`, `mewing`, `edge`.
-- **Ide Easter Egg**:
-  - Sound effect *vine boom sound* yang kencang.
-  - Gambar meme GigaChad / pose mewing langsung memenuhi area gimmick.
-  - Efek teks berkedip dan bergoyang.
-
-### Kelompok 7: *Medical Emergency*
-- **Contoh Kata Kunci**: `insomnia`, `amnesia`, `vertigo`, `cardiac arrest`, `placebo`, `migrain`.
-- **Ide Easter Egg**:
-  - Grafik garis EKG detak jantung berdenyut (menjadi *flatline* jika kata kritis).
-  - Suara detak jantung berdegup kencang (`heartbeat.wav`).
-  - Tampilan visual gambar rontgen / X-ray transparan di area gimmick.
-
-### Kelompok 8: *To The Moon*
-- **Contoh Kata Kunci**: `rugpull`, `bullish`, `bearish`, `fomo`, `to the moon`, `hodl`, `margin call`.
-- **Ide Easter Egg**:
-  - Suara mesin kasir *"Ka-ching!"* dan animasi uang beterbangan saat kata `bullish`.
-  - Grafik merah terjun bebas saat kata `rugpull` atau `loss`.
-  - Meme Dogecoin roket meluncur ke luar angkasa.
-
-### Kelompok 9: *Chef's Kitchen*
-- **Contoh Kata Kunci**: `flambé`, `al dente`, `sauté`, `sous vide`, `garnish`, `marinate`, `caramelize`.
-- **Ide Easter Egg**:
-  - Animasi kobaran api membakar area gimmick saat kata `flambé`.
-  - Meme suara Gordon Ramsay teriak *"It's RAW!"*.
-  - Efek visual asap wajan atau pisau memotong bahan masakan.
-
----
-
-## 🎨 ARAHAN KUSTOMISASI UI & KREATIVITAS
-
-Setiap kelompok **bebas memilih pendekatan pengembangan antarmuka (UI/UX)**:
-1. **Menggunakan Template UI yang Disediakan**: Memanfaatkan starter template Dear ImGui + SDL2 yang ada di repositori ini, lalu merancang layout, tombol, input, dan panelnya sendiri.
-2. **Membuat UI Sendiri dari Nol**: Menggunakan pustaka GUI C++ lain pilihan kelompok (seperti Qt, Raylib, wxWidgets, SFML, dll).
-
-> 💡 **Ketentuan UI**:  
-> Mahasiswa bebas mau memakai template UI yang disediakan atau membuat UI sendiri dari nol. Yang terpenting, setiap kelompok wajib membuat antarmuka (UI/UX) yang kreatif, menarik, dan selaras dengan tema kelompok masing-masing!
-
----
-
-## 🛠️ Spesifikasi Teknis Struktur Data
-
-### 🌲 Jalur Red-Black Tree (RBT) — Kelompok 1 s.d. 5
-- Setiap node wajib memiliki field:
-  - `key` (kata kunci, case-insensitive)
-  - `translation` (arti kata)
-  - `gimmick` (pointer ke instance `EasterEgg*`)
-  - `color` (`RED` / `BLACK`)
-  - `left`, `right`, `parent` pointer
-- Mahasiswa wajib melengkapi:
-  - Prosedur **Rotasi Kiri** (*Left Rotation*) dan **Rotasi Kanan** (*Right Rotation*).
-  - Prosedur **Penyeimbangan Insert** (*Insert Fix-up*) untuk mengatasi *Red-Red Violation*.
-  - Menjaga 5 Properti Dasar RBT (Akar selalu hitam, daun NIL hitam, anak dari node merah selalu hitam, dan black-height seimbang).
-
-### 🗄️ Jalur Custom Hash Map — Kelompok 6 s.d. 9
-- Setiap elemen disimpan dalam hash table dengan ukuran dinamis:
-- Mahasiswa wajib melengkapi:
-  - **Fungsi Hash Mandiri** (misal algoritma *djb2*, *Polynomial Rolling*, atau *FNV-1a*).
-  - **Penanganan Tabrakan (*Collision Handling*)**:
-    - *Separate Chaining* (menggunakan *Custom Linked List* mandiri), **ATAU**
-    - *Open Addressing* (*Linear Probing* / *Quadratic Probing* / *Double Hashing*).
-  - **Dynamic Rehashing**: Ketika *load factor* ($\alpha > 0.75$), kapasitas tabel digandakan (ke bilangan prima berikutnya) dan seluruh node lama dipindahkan ke posisi hash baru.
-
----
-
-## 🎭 Desain Kode Easter Egg (OOP Polymorphism)
-Untuk menjaga agar kode bersih dan tidak berantakan dengan tumpukan ratusan `if-else`, seluruh aksi Easter Egg wajib mengimplementasikan interface abstrak `EasterEgg` yang berada di `include/EasterEgg.hpp`:
-
-```cpp
-class EasterEgg {
-public:
-    virtual ~EasterEgg() = default;
-    virtual void renderUI(SDL_Renderer* renderer) = 0;
-};
+```powershell
+g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp -o kamus_app.exe
+.\kamus_app.exe
 ```
 
-Contoh pembuatan Easter Egg baru:
-```cpp
-class MemeEasterEgg : public EasterEgg {
-    // Memuat gambar dan menampilkan teks/meme di layar ImGui
-    void renderUI(SDL_Renderer* renderer) override {
-        ImGui::TextColored(ImVec4(1, 0.8, 0, 1), "[EASTER EGG ACTIVE!]");
-        ImGui::Image((ImTextureID)(intptr_t)texture, ImVec2(300, 200));
-    }
-};
+## Versi Web
+
+```powershell
+python -m http.server 8080
 ```
 
----
-
-## 🚀 Panduan Kompilasi & Menjalankan Template Skeleton
-
-Template skeleton ini sudah dilengkapi dengan library GUI **Dear ImGui** dan **SDL2** yang sangat ringan, tanpa perlu menginstal SDK raksasa.
-
-### Prasyarat:
-- **Linux (Ubuntu/Debian)**:
-  ```bash
-  sudo apt update
-  sudo apt install g++ make libsdl2-dev
-  ```
-- **macOS**:
-  ```bash
-  brew install sdl2 make
-  ```
-- **Windows**:
-  - Gunakan **MSYS2** (disarankan) dan jalankan: `pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-SDL2 make`
-  - Atau gunakan **Visual Studio** / **CLion** via `CMakeLists.txt`.
-
-### 1. Kompilasi & Jalankan dengan Makefile (Linux & macOS)
-```bash
-# Kompilasi aplikasi
-make
-
-# Jalankan aplikasi
-make run
-
-# Bersihkan build
-make clean
-```
-
-### 2. Kompilasi & Jalankan dengan CMake (Cross-Platform)
-```bash
-mkdir build && cd build
-cmake ..
-cmake --build .
-
-# Jalankan executable
-./kamus_app        # (Linux / Mac)
-kamus_app.exe      # (Windows)
-```
-
----
-
-## 📊 Rubrik Penilaian (Total: 100% + 10% Bonus)
-
-| Kategori | Bobot | Indikator Penilaian |
-| :--- | :---: | :--- |
-| **1. Algoritma & Struktur Data Mandiri** | **40%** | • Keberhasilan implementasi RBT / Hash Map murni tanpa STL map.<br>• Logika rotasi/balancing atau hashing/collision/rehashing berjalan presisi.<br>• Pointer & alokasi memori bersih (destruktor melepas seluruh node dengan `delete`). |
-| **2. Fungsionalitas GUI & Integrasi Kamus** | **25%** | • UI desktop berjalan mulus dan stabil.<br>• Switch bahasa (ID ⇄ EN) bekerja presisi.<br>• Input kata secara tepat memicu terjemahan & gimmick yang relevan.<br>• Penanganan kata yang tidak terdaftar tidak menimbulkan crash. |
-| **3. Kreativitas & Kesesuaian Tema** | **20%** | • Memiliki minimal **10 - 15 kata khusus** sesuai tema kelompok.<br>• Variasi Easter Egg unik (gambar, suara, animasi, interaksi, atau link eksternal).<br>• Penerapan Polimorfisme C++ pada class Easter Egg. |
-| **4. Dokumentasi & Sesi Demo / QnA** | **15%** | • README memuat cara build dan daftar cheat sheet kata kunci gimmick.<br>• Setiap anggota kelompok mampu menjelaskan baris kode dan algoritma saat diuji asdos. |
-| **Bonus (Opsional)** | **+10%** | Autocomplete kata saat mengetik, atau visualizer struktur data (grafik RBT/Hash bucket di UI). |
-
-
----
-*Selamat Berkarya dan Sukses Menjalani Tugas Besar Struktur Data!*
+Buka `http://localhost:8080/web/`.
