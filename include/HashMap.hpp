@@ -1,44 +1,157 @@
 #pragma once
 
+#include <cstddef>
 #include <string>
+
 #include "EasterEgg.hpp"
 
-/**
- * ============================================================================
- * SKELETON CUSTOM HASH MAP (UNTUK KELOMPOK JALUR HASH MAP)
- * ============================================================================
- * Mahasiswa WAJIB mengimplementasikan seluruh mekanisme Hash Table dari nol:
- * 1. Struct/Class HashNode (key, translation, pointer EasterEgg, next pointer)
- * 2. Fungsi Hash Mandiri (algoritma buatan sendiri, misal djb2, FNV, polynomial)
- * 3. Penanganan Tabrakan / Collision Handling (Separate Chaining atau Open Addressing)
- * 4. Dynamic Rehashing saat tabel mulai penuh (Load Factor > 0.75)
- * 5. Destruktor untuk menghapus alokasi array tabel dan rantai linked list
- *
- * DILARANG MENGGUNAKAN std::unordered_map DARI STL!
- */
 class CustomHashMap {
 private:
-    // TODO: Definisikan array bucket dinamis, kapasitas, dan jumlah elemen di sini
+    struct Node {
+        std::string key;
+        std::string translation;
+        EasterEgg* gimmick;
+        Node* next;
+    };
+
+    Node** buckets;
+    size_t capacity;
+    size_t count;
+
+    static size_t hashKey(const std::string& key) {
+        // djb2
+        size_t hash = 5381;
+
+        for (unsigned char c : key)
+            hash = ((hash << 5) + hash) + c;
+
+        return hash;
+    }
+
+    void rehash(size_t newCapacity) {
+        Node** newBuckets = new Node*[newCapacity]();
+
+        for (size_t i = 0; i < capacity; ++i) {
+            Node* node = buckets[i];
+
+            while (node != nullptr) {
+                Node* next = node->next;
+                size_t index = hashKey(node->key) % newCapacity;
+                node->next = newBuckets[index];
+                newBuckets[index] = node;
+                node = next;
+            }
+        }
+
+        delete[] buckets;
+        buckets = newBuckets;
+        capacity = newCapacity;
+    }
+
+    void clear() {
+        for (size_t i = 0; i < capacity; ++i) {
+            Node* node = buckets[i];
+
+            while (node != nullptr) {
+                Node* next = node->next;
+                delete node->gimmick;
+                delete node;
+                node = next;
+            }
+        }
+
+        count = 0;
+    }
 
 public:
-    CustomHashMap() {
-        // TODO: Alokasikan tabel hash dengan kapasitas awal tertentu
-    }
+    CustomHashMap()
+        : buckets(new Node*[16]()), capacity(16), count(0) {}
 
     ~CustomHashMap() {
-        // TODO: Dealokasikan seluruh elemen dan memori array tabel (delete)
+        clear();
+        delete[] buckets;
     }
 
-    // TODO: Sisipkan kata, terjemahan, dan pointer gimmick ke dalam Hash Map
-    void insert(const std::string& key, const std::string& translation, EasterEgg* gimmick = nullptr) {
-        // [TUGAS MAHASISWA]: Implementasikan hashing, collision handling, & dynamic rehashing
-        (void)key; (void)translation; (void)gimmick;
+    CustomHashMap(const CustomHashMap&) = delete;
+    CustomHashMap& operator=(const CustomHashMap&) = delete;
+
+    bool insert(
+        const std::string& key,
+        const std::string& translation,
+        EasterEgg* gimmick = nullptr
+    ) {
+        size_t index = hashKey(key) % capacity;
+
+        for (Node* node = buckets[index]; node != nullptr; node = node->next) {
+            if (node->key == key) {
+                node->translation = translation;
+
+                if (node->gimmick != gimmick) {
+                    delete node->gimmick;
+                    node->gimmick = gimmick;
+                }
+
+                return false;
+            }
+        }
+
+        Node* node = new Node{key, translation, gimmick, buckets[index]};
+        buckets[index] = node;
+        ++count;
+
+        if (loadFactor() > 0.75)
+            rehash(capacity * 2);
+
+        return true;
     }
 
-    // TODO: Cari kata pada Hash Map berdasarkan hash index
-    bool search(const std::string& key, std::string& outTranslation, EasterEgg*& outGimmick) {
-        // [TUGAS MAHASISWA]: Implementasikan pencarian O(1) average
-        (void)key; (void)outTranslation; (void)outGimmick;
+    bool search(
+        const std::string& key,
+        std::string& outTranslation,
+        EasterEgg*& outGimmick
+    ) const {
+        size_t index = hashKey(key) % capacity;
+
+        for (Node* node = buckets[index]; node != nullptr; node = node->next) {
+            if (node->key == key) {
+                outTranslation = node->translation;
+                outGimmick = node->gimmick;
+                return true;
+            }
+        }
+
         return false;
+    }
+
+    void forEach(
+        void (*callback)(const std::string&, const std::string&)
+    ) const {
+        for (size_t i = 0; i < capacity; ++i) {
+            for (Node* node = buckets[i]; node != nullptr; node = node->next)
+                callback(node->key, node->translation);
+        }
+    }
+
+    size_t size() const { return count; }
+    size_t bucketCount() const { return capacity; }
+
+    double loadFactor() const {
+        return capacity == 0
+            ? 0.0
+            : static_cast<double>(count) / static_cast<double>(capacity);
+    }
+
+    size_t bucketIndex(const std::string& key) const {
+        return hashKey(key) % capacity;
+    }
+
+    size_t chainLength(const std::string& key) const {
+        size_t index = hashKey(key) % capacity;
+        size_t length = 0;
+
+        for (Node* node = buckets[index]; node != nullptr; node = node->next)
+            ++length;
+
+        return length;
     }
 };

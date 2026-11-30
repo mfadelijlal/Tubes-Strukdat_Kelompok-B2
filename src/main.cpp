@@ -10,13 +10,15 @@
 #include "imgui_impl_sdlrenderer2.h"
 
 #include "Dictionary.hpp"
-#include "RedBlackTree.hpp"
+#include "Engine.hpp"
 #include "UiTheme.hpp"
 #include "WebUi.hpp"
 
 namespace {
-constexpr int kWindowWidth = 1100;
-constexpr int kWindowHeight = 750;
+constexpr int kWindowWidth = 1200;
+constexpr int kWindowHeight = 820;
+constexpr int kMinWindowWidth = 760;
+constexpr int kMinWindowHeight = 560;
 }
 
 int main(int argc, char* argv[]) {
@@ -36,7 +38,7 @@ int main(int argc, char* argv[]) {
         SDL_WINDOWPOS_CENTERED,
         kWindowWidth,
         kWindowHeight,
-        SDL_WINDOW_SHOWN
+        SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE
     );
 
     if (!window) {
@@ -45,9 +47,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    SDL_SetWindowResizable(window, SDL_FALSE);
-    SDL_SetWindowMinimumSize(window, kWindowWidth, kWindowHeight);
-    SDL_SetWindowMaximumSize(window, kWindowWidth, kWindowHeight);
+    SDL_SetWindowMinimumSize(window, kMinWindowWidth, kMinWindowHeight);
 
     SDL_Renderer* renderer = SDL_CreateRenderer(
         window,
@@ -84,9 +84,9 @@ int main(int argc, char* argv[]) {
     ImGui_ImplSDL2_InitForSDLRenderer(window, renderer);
     ImGui_ImplSDLRenderer2_Init(renderer);
 
-    RedBlackTree gaming;
+    DictionaryEngine engine;
 
-    loadDictionary(gaming, findDataPath());
+    loadDictionary(engine, findDataPath());
 
     bool running = true;
 
@@ -99,27 +99,16 @@ int main(int argc, char* argv[]) {
             if (event.type == SDL_QUIT)
                 running = false;
 
-            if (event.type == SDL_WINDOWEVENT) {
-                if (event.window.event == SDL_WINDOWEVENT_CLOSE)
-                    running = false;
-
-                if (event.window.event == SDL_WINDOWEVENT_RESIZED ||
-                    event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
-                    int width = 0;
-                    int height = 0;
-                    SDL_GetWindowSize(window, &width, &height);
-
-                    if (width != kWindowWidth || height != kWindowHeight)
-                        SDL_SetWindowSize(window, kWindowWidth, kWindowHeight);
-                }
-            }
+            if (event.type == SDL_WINDOWEVENT &&
+                event.window.event == SDL_WINDOWEVENT_CLOSE)
+                running = false;
         }
 
         ImGui_ImplSDL2_NewFrame();
         ImGui_ImplSDLRenderer2_NewFrame();
         ImGui::NewFrame();
 
-        renderWebUi(gaming);
+        renderWebUi(engine);
 
         ImGui::Render();
 

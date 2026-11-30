@@ -1,9 +1,21 @@
 #pragma once
 
 #include <string>
+#include <vector>
+
 #include "EasterEgg.hpp"
 
 class RedBlackTree {
+public:
+    struct NodeView {
+        std::string key;
+        bool black;
+        int parent;
+        int left;
+        int right;
+        int depth;
+    };
+
 private:
     enum class Color { RED, BLACK };
 
@@ -24,7 +36,14 @@ private:
     Node* root;
     Node* nil;
 
+    int insertRotations = 0;
+    int insertRecolors = 0;
+    bool trackingInsert = false;
+
     void leftRotate(Node* x) {
+        if (trackingInsert)
+            ++insertRotations;
+
         Node* y = x->right;
         x->right = y->left;
         if (y->left != nil)
@@ -41,6 +60,9 @@ private:
     }
 
     void rightRotate(Node* y) {
+        if (trackingInsert)
+            ++insertRotations;
+
         Node* x = y->left;
         y->left = x->right;
         if (x->right != nil)
@@ -64,6 +86,8 @@ private:
                     z->parent->color = Color::BLACK;
                     y->color = Color::BLACK;
                     z->parent->parent->color = Color::RED;
+                    if (trackingInsert)
+                        ++insertRecolors;
                     z = z->parent->parent;
                 } else {
                     if (z == z->parent->right) {
@@ -72,6 +96,8 @@ private:
                     }
                     z->parent->color = Color::BLACK;
                     z->parent->parent->color = Color::RED;
+                    if (trackingInsert)
+                        ++insertRecolors;
                     rightRotate(z->parent->parent);
                 }
             } else {
@@ -80,6 +106,8 @@ private:
                     z->parent->color = Color::BLACK;
                     y->color = Color::BLACK;
                     z->parent->parent->color = Color::RED;
+                    if (trackingInsert)
+                        ++insertRecolors;
                     z = z->parent->parent;
                 } else {
                     if (z == z->parent->left) {
@@ -88,6 +116,8 @@ private:
                     }
                     z->parent->color = Color::BLACK;
                     z->parent->parent->color = Color::RED;
+                    if (trackingInsert)
+                        ++insertRecolors;
                     leftRotate(z->parent->parent);
                 }
             }
@@ -102,6 +132,28 @@ private:
         clear(node->right);
         delete node->gimmick;
         delete node;
+    }
+
+    int buildNodeView(Node* node, int depth, std::vector<NodeView>& out) const {
+        if (node == nil)
+            return -1;
+
+        int index = static_cast<int>(out.size());
+        out.push_back({node->key, node->color == Color::BLACK, -1, -1, -1, depth});
+
+        int leftIndex = buildNodeView(node->left, depth + 1, out);
+        int rightIndex = buildNodeView(node->right, depth + 1, out);
+
+        out[index].left = leftIndex;
+        out[index].right = rightIndex;
+
+        if (leftIndex >= 0)
+            out[leftIndex].parent = index;
+
+        if (rightIndex >= 0)
+            out[rightIndex].parent = index;
+
+        return index;
     }
 
     void collect(Node* node, void (*callback)(const std::string&, const std::string&)) const {
@@ -123,6 +175,14 @@ private:
     }
 
 public:
+    struct SearchStep {
+        enum class Direction { Root, Left, Right };
+
+        std::string key;
+        Direction direction;
+        bool black;
+    };
+
     RedBlackTree()
         : root(nullptr), nil(new Node("", "", nullptr)) {
         nil->color = Color::BLACK;
@@ -138,6 +198,9 @@ public:
     }
 
     bool insert(const std::string& key, const std::string& translation, EasterEgg* gimmick = nullptr) {
+        insertRotations = 0;
+        insertRecolors = 0;
+
         Node* existing = searchNode(key);
         if (existing != nil) {
             existing->translation = translation;
@@ -170,7 +233,9 @@ public:
         else
             y->right = z;
 
+        trackingInsert = true;
         insertFixUp(z);
+        trackingInsert = false;
         return true;
     }
 
@@ -183,9 +248,59 @@ public:
         return true;
     }
 
+    bool searchTraced(
+        const std::string& key,
+        std::string& outTranslation,
+        EasterEgg*& outGimmick,
+        std::vector<SearchStep>& outTrace,
+        int& outDepth
+    ) {
+        outTrace.clear();
+        outDepth = -1;
+
+        Node* current = root;
+        Node* parent = nil;
+
+        while (current != nil) {
+            SearchStep step;
+            step.key = current->key;
+            step.black = (current->color == Color::BLACK);
+
+            if (parent == nil)
+                step.direction = SearchStep::Direction::Root;
+            else if (current == parent->left)
+                step.direction = SearchStep::Direction::Left;
+            else
+                step.direction = SearchStep::Direction::Right;
+
+            outTrace.push_back(step);
+
+            if (key == current->key) {
+                outDepth = static_cast<int>(outTrace.size()) - 1;
+                outTranslation = current->translation;
+                outGimmick = current->gimmick;
+                return true;
+            }
+
+            parent = current;
+            current = (key < current->key) ? current->left : current->right;
+        }
+
+        outDepth = static_cast<int>(outTrace.size()) - 1;
+        return false;
+    }
+
     void forEach(void (*callback)(const std::string&, const std::string&)) const {
         collect(root, callback);
     }
+
+    void snapshot(std::vector<NodeView>& out) const {
+        out.clear();
+        buildNodeView(root, 0, out);
+    }
+
+    int lastInsertRotations() const { return insertRotations; }
+    int lastInsertRecolors() const { return insertRecolors; }
 
     bool isEmpty() const {
         return root == nil;

@@ -1,5 +1,5 @@
 #pragma once
 
-class RedBlackTree;
+class DictionaryEngine;
 
-void renderWebUi(RedBlackTree& tree);
+void renderWebUi(DictionaryEngine& engine);

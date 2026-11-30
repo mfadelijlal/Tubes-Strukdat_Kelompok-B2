@@ -3,7 +3,7 @@
 #include <fstream>
 
 #include "AppState.hpp"
-#include "RedBlackTree.hpp"
+#include "Engine.hpp"
 #include "TextUtils.hpp"
 
 std::string findDataPath() {
@@ -29,7 +29,7 @@ std::string findDataPath() {
     return "data/gaming_terms.txt";
 }
 
-void loadDictionary(RedBlackTree& tree, const std::string& path) {
+void loadDictionary(DictionaryEngine& engine, const std::string& path) {
     std::ifstream file(path);
 
     if (!file.is_open()) {
@@ -51,8 +51,24 @@ void loadDictionary(RedBlackTree& tree, const std::string& path) {
         if (key.empty() || meaning.empty())
             continue;
 
-        tree.insert(key, meaning);
+        engine.insert(key, meaning);
     }
 
     file.close();
+    engine.finalize();
+}
+
+bool appendEntry(
+    const std::string& path,
+    const std::string& key,
+    const std::string& meaning
+) {
+    std::ofstream file(path, std::ios::app);
+
+    if (!file.is_open())
+        return false;
+
+    file << key << "|" << meaning << "\n";
+
+    return file.good();
 }

@@ -2,8 +2,14 @@
 
 #include <string>
 
-class RedBlackTree;
+class DictionaryEngine;
 
 std::string findDataPath();
 
-void loadDictionary(RedBlackTree& tree, const std::string& path);
+void loadDictionary(DictionaryEngine& engine, const std::string& path);
+
+bool appendEntry(
+    const std::string& path,
+    const std::string& key,
+    const std::string& meaning
+);
