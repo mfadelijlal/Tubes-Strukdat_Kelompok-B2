@@ -1,41 +1,11 @@
 #include <algorithm>
 #include <cctype>
+#include <fstream>
 #include <iostream>
 #include <string>
 
 #include "EasterEgg.hpp"
 #include "RedBlackTree.hpp"
-
-class MissionEgg : public EasterEgg {
-public:
-    void render() const override {
-        std::cout << "\n[MISSION PASSED]\n";
-        std::cout << "Respect +  |  CLUTCH ACHIEVED\n";
-        std::cout << "      /\\_/\\\n";
-        std::cout << "     ( o.o )\n";
-        std::cout << "      > ^ <\n";
-    }
-};
-
-class DefeatEgg : public EasterEgg {
-public:
-    void render() const override {
-        std::cout << "\nDEFEAT\n";
-        std::cout << "[========  RAGE QUIT  ========]\n";
-        std::cout << "Tekan ESC untuk tenang dulu.\n";
-    }
-};
-
-class PixelEgg : public EasterEgg {
-public:
-    void render() const override {
-        std::cout << "\n[PLAYER RESPAWN]\n";
-        std::cout << "  O  \n";
-        std::cout << " /|\\ <- karakter kembali ke checkpoint\n";
-        std::cout << " / \\ \n";
-        std::cout << "Respawn dalam 3... 2... 1...\n";
-    }
-};
 
 class SecretEgg : public EasterEgg {
 private:
@@ -88,27 +58,74 @@ static void printEntry(const std::string& key, const std::string& meaning) {
     std::cout << "  " << key << " -> " << meaning << '\n';
 }
 
-static void seedDictionary(RedBlackTree& tree) {
-    tree.insert("clutch", "menang atau menyelesaikan situasi sulit di akhir pertandingan", new MissionEgg());
-    tree.insert("smurf", "akun baru milik pemain berpengalaman", nullptr);
-    tree.insert("rage quit", "meninggalkan permainan karena marah", new DefeatEgg());
-    tree.insert("nerf", "penurunan kekuatan karakter atau item", nullptr);
-    tree.insert("afk", "jauh dari keyboard atau tidak aktif", nullptr);
-    tree.insert("gank", "serangan mendadak kelompok terhadap satu pemain", nullptr);
-    tree.insert("respawn", "memunculkan kembali karakter setelah kalah", new PixelEgg());
-    tree.insert("buff", "peningkatan kekuatan karakter atau item", nullptr);
-    tree.insert("lag", "keterlambatan respons akibat masalah jaringan", nullptr);
-    tree.insert("ping", "ukuran waktu respons koneksi", nullptr);
-    tree.insert("carry", "memimpin tim menuju kemenangan", new MissionEgg());
-    tree.insert("camping", "berlama-lama menunggu musuh di satu posisi", nullptr);
-    tree.insert("grind", "mengulang aktivitas untuk mendapatkan kemajuan", nullptr);
-    tree.insert("meta", "strategi atau build yang paling efektif saat ini", nullptr);
-    tree.insert("rank", "tingkat atau peringkat kompetitif pemain", nullptr);
-    tree.insert("objective", "target permainan yang perlu diamankan tim", nullptr);
-    tree.insert("farming", "mengumpulkan gold, XP, atau sumber daya", nullptr);
-    tree.insert("feed", "sering tereliminasi hingga memberi keuntungan lawan", nullptr);
-    tree.insert("noob", "pemain baru atau belum mahir bermain", nullptr);
-    tree.insert("cooldown", "waktu tunggu sebelum skill dapat digunakan kembali", nullptr);
+static bool seedDictionary(RedBlackTree& tree, std::string& dataPath) {
+    std::ifstream input(dataPath);
+    if (!input) {
+        input.clear();
+        dataPath = "../data/gaming_terms.txt";
+        input.open(dataPath);
+    }
+    if (!input) {
+        input.clear();
+        dataPath = "../../data/gaming_terms.txt";
+        input.open(dataPath);
+    }
+    if (!input) {
+        std::cerr << "Tidak dapat membuka file kamus: data/gaming_terms.txt\n";
+        return false;
+    }
+
+    std::string line;
+    std::size_t lineNumber = 0;
+    std::size_t entryCount = 0;
+    while (std::getline(input, line)) {
+        ++lineNumber;
+        if (trim(line).empty())
+            continue;
+
+        const std::size_t separator = line.find('|');
+        if (separator == std::string::npos) {
+            std::cerr << "Format file kamus salah pada baris " << lineNumber << ".\n";
+            return false;
+        }
+
+        const std::string key = lowercase(trim(line.substr(0, separator)));
+        const std::string meaning = trim(line.substr(separator + 1));
+        if (key.empty() || meaning.empty()) {
+            std::cerr << "Istilah atau arti kosong pada baris " << lineNumber << ".\n";
+            return false;
+        }
+
+        tree.insert(key, meaning);
+        ++entryCount;
+    }
+
+    if (input.bad()) {
+        std::cerr << "Gagal membaca file kamus: " << dataPath << '\n';
+        return false;
+    }
+    if (entryCount == 0) {
+        std::cerr << "File kamus tidak berisi istilah: " << dataPath << '\n';
+        return false;
+    }
+    return true;
+}
+
+static bool appendDictionaryEntry(const std::string& dataPath,
+                                  const std::string& key,
+                                  const std::string& meaning) {
+    std::ofstream output(dataPath, std::ios::app);
+    if (!output) {
+        std::cerr << "Tidak dapat menulis ke file kamus: " << dataPath << '\n';
+        return false;
+    }
+
+    output << key << '|' << meaning << '\n';
+    if (!output) {
+        std::cerr << "Gagal menyimpan istilah ke file kamus.\n";
+        return false;
+    }
+    return true;
 }
 
 static void clearScreen() {
@@ -117,7 +134,9 @@ static void clearScreen() {
 
 int main() {
     RedBlackTree gaming;
-    seedDictionary(gaming);
+    std::string dictionaryPath = "data/gaming_terms.txt";
+    if (!seedDictionary(gaming, dictionaryPath))
+        return 1;
 
     while (true) {
         clearScreen();
@@ -171,9 +190,18 @@ int main() {
 
             if (key.empty() || meaning.empty())
                 std::cout << "\nIstilah dan arti tidak boleh kosong.\n";
+            else if (key.find('|') != std::string::npos ||
+                     meaning.find('|') != std::string::npos)
+                std::cout << "\nIstilah dan arti tidak boleh mengandung karakter |.\n";
             else {
-                gaming.insert(key, meaning);
-                std::cout << "\nIstilah berhasil ditambahkan.\n";
+                std::string existingMeaning;
+                EasterEgg* existingGimmick = nullptr;
+                if (gaming.search(key, existingMeaning, existingGimmick)) {
+                    std::cout << "\nIstilah sudah ada di kamus.\n";
+                } else if (appendDictionaryEntry(dictionaryPath, key, meaning)) {
+                    gaming.insert(key, meaning);
+                    std::cout << "\nIstilah berhasil ditambahkan dan disimpan.\n";
+                }
             }
             std::cout << "\nTekan Enter untuk kembali...";
             std::string input;

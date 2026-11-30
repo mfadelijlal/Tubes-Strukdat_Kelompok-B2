@@ -1,0 +1,20 @@
+clutch|Menang atau lolos dari situasi sulit di akhir pertandingan
+smurf|Akun baru milik pemain berpengalaman
+rage quit|Meninggalkan permainan karena marah
+nerf|Penurunan kekuatan karakter atau item
+afk|Jauh dari keyboard atau tidak aktif
+gank|Serangan mendadak beberapa pemain terhadap satu lawan
+respawn|Memunculkan kembali karakter setelah kalah
+buff|Peningkatan kekuatan karakter atau item
+lag|Keterlambatan respons akibat masalah jaringan
+ping|Ukuran waktu respons koneksi ke server
+carry|Pemain yang memimpin tim menuju kemenangan
+camping|Menunggu lawan di satu lokasi untuk menyerang
+grind|Mengulang aktivitas untuk mendapatkan kemajuan
+meta|Strategi atau build yang paling efektif saat ini
+rank|Tingkat atau peringkat kompetitif pemain
+objective|Target permainan yang perlu diamankan tim
+farming|Mengumpulkan gold, XP, atau sumber daya
+feed|Sering tereliminasi hingga memberi keuntungan lawan
+noob|Pemain baru atau belum mahir bermain
+cooldown|Waktu tunggu sebelum skill dapat digunakan lagi

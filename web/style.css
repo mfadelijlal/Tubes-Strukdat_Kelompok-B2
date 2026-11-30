@@ -739,6 +739,13 @@ body.egg-open { overflow: hidden; }
 .steps { color: #dedaf7; line-height: 1.7; }
 body.has-searched .app-shell { align-items: flex-start; }
 body.has-searched .search-page { padding-top: clamp(36px, 12vh, 96px); }
+.search-status {
+  margin: -12px 0 0;
+  color: #ff9aaf;
+  font-size: 13px;
+  text-align: center;
+}
+.search-box button:disabled { opacity: .6; cursor: wait; }
 
 @media (max-width: 520px) {
   .app-shell { padding: 18px; }

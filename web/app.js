@@ -117,27 +117,6 @@ class RedBlackTree {
 }
 
 const gaming = new RedBlackTree();
-gaming.insert("clutch", "Menang atau lolos dari situasi sulit di akhir pertandingan");
-gaming.insert("smurf", "Akun baru milik pemain berpengalaman", null);
-gaming.insert("rage quit", "Meninggalkan permainan karena marah");
-gaming.insert("nerf", "Penurunan kekuatan karakter atau item", null);
-gaming.insert("afk", "Jauh dari keyboard atau tidak aktif", null);
-gaming.insert("gank", "Serangan mendadak beberapa pemain terhadap satu lawan");
-gaming.insert("respawn", "Memunculkan kembali karakter setelah kalah");
-gaming.insert("buff", "Peningkatan kekuatan karakter atau item", null);
-gaming.insert("lag", "Keterlambatan respons akibat masalah jaringan", null);
-gaming.insert("ping", "Ukuran waktu respons koneksi ke server", null);
-gaming.insert("carry", "Pemain yang memimpin tim menuju kemenangan");
-gaming.insert("camping", "Menunggu lawan di satu lokasi untuk menyerang", null);
-gaming.insert("grind", "Mengulang aktivitas untuk mendapatkan kemajuan", null);
-gaming.insert("meta", "Strategi atau build yang paling efektif saat ini", null);
-gaming.insert("rank", "Tingkat atau peringkat kompetitif pemain", null);
-gaming.insert("objective", "Target permainan yang perlu diamankan tim", null);
-gaming.insert("farming", "Mengumpulkan gold, XP, atau sumber daya", null);
-gaming.insert("feed", "Sering tereliminasi hingga memberi keuntungan lawan", null);
-gaming.insert("noob", "Pemain baru atau belum mahir bermain", null);
-gaming.insert("cooldown", "Waktu tunggu sebelum skill dapat digunakan lagi", null);
-
 const form = document.querySelector("#searchForm");
 const input = document.querySelector("#searchInput");
 const title = document.querySelector("#recipeTitle");
@@ -145,6 +124,9 @@ const ingredients = document.querySelector("#recipeIngredients");
 const steps = document.querySelector("#recipeSteps");
 const recipeCard = document.querySelector("#recipeCard");
 const result = document.querySelector("#recipeResult");
+const searchStatus = document.querySelector("#searchStatus");
+const submitButton = form.querySelector('button[type="submit"]');
+submitButton.disabled = true;
 const overlay = document.querySelector("#eggOverlay");
 const eggKicker = document.querySelector("#eggKicker");
 const eggTitle = document.querySelector("#eggTitle");
@@ -162,6 +144,47 @@ let effectTimers = [];
 let comboCount = 1;
 let comboTimeout = null;
 let audioContext = null;
+let dictionaryReady = false;
+
+async function loadDictionary() {
+  try {
+    const response = await fetch("../data/gaming_terms.txt");
+    if (!response.ok)
+      throw new Error(`Permintaan file kamus gagal (${response.status}).`);
+
+    const lines = (await response.text()).split(/\r?\n/).filter((line) => line.trim());
+    const entries = lines.map((line, index) => {
+      const separator = line.indexOf("|");
+      if (separator <= 0 || separator === line.length - 1)
+        throw new Error(`Format file kamus salah pada baris ${index + 1}.`);
+
+      const key = line.slice(0, separator).trim().toLowerCase();
+      const meaning = line.slice(separator + 1).trim();
+      if (!key || !meaning)
+        throw new Error(`Istilah atau arti kosong pada baris ${index + 1}.`);
+      return { key, meaning };
+    });
+
+    if (entries.length === 0)
+      throw new Error("File kamus tidak berisi istilah.");
+
+    const seen = new Set();
+    entries.forEach(({ key }) => {
+      if (seen.has(key))
+        throw new Error(`Istilah duplikat di file kamus: ${key}.`);
+      seen.add(key);
+    });
+    entries.forEach(({ key, meaning }) => gaming.insert(key, meaning));
+
+    dictionaryReady = true;
+    submitButton.disabled = false;
+    searchStatus.hidden = true;
+  } catch (error) {
+    searchStatus.textContent = "Kamus gagal dimuat. Jalankan web melalui server lokal dari folder proyek.";
+    searchStatus.hidden = false;
+    console.error("Gagal memuat data kamus bersama.", error);
+  }
+}
 
 const eggEvents = {
   clutch: {
@@ -521,6 +544,14 @@ function search(query) {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (!dictionaryReady) {
+    if (searchStatus.hidden) {
+      searchStatus.textContent = "Kamus sedang dimuat. Coba lagi sebentar.";
+      searchStatus.hidden = false;
+    }
+    return;
+  }
+  searchStatus.hidden = true;
   search(input.value);
 });
 
@@ -559,3 +590,5 @@ document.addEventListener("keydown", (event) => {
     }, 2000);
   }
 });
+
+loadDictionary();
