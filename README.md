@@ -8,19 +8,23 @@ Terdapat 20 istilah: `clutch`, `smurf`, `rage quit`, `nerf`, `afk`, `gank`, `res
 
 ## Easter Egg
 
-Istilah kamus tertentu memunculkan kejutan layar penuh di versi web:
-- `clutch` atau `carry`: Mission Passed
-- `rage quit`: Defeat screen
-- `respawn`: karakter pixel respawn
-- `gank`: mini-game refleks 5 detik
-
-Kata rahasia tambahan yang bukan bagian dari 20 istilah kamus:
+Istilah kamus biasa hanya menampilkan penjelasan. Easter Egg layar penuh hanya muncul saat mencari frasa rahasia berikut:
 - `gg ez`
 - `one tap`
 - `boss fight`
 - `konami code`
+- `headshot`
+- `ultimate`
+- `glitch`
+- `loot box`
+- `pay to win`
+- `ace`
+- `wipe`
+- `speedrun`
+- `toxic`
+- `combo`
 
-Cari kata rahasia tersebut untuk memunculkan overlay Easter Egg. Di versi web, tutup overlay dengan tombol **LANJUTKAN**, tombol `×`, atau `Esc`.
+Cari kata rahasia tersebut untuk memunculkan animasi Easter Egg yang memenuhi layar. Di versi web, keluar dengan tombol **EXIT** atau `Esc`.
 
 ## Build dan Jalankan
 
@@ -30,6 +34,8 @@ g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp -o kamus_app.exe
 ```
 
 ## Versi Web
+
+Halaman awal menampilkan kolom pencarian di tengah. Penjelasan istilah tampil setelah pencarian dilakukan.
 
 ```powershell
 python -m http.server 8080

@@ -117,17 +117,17 @@ class RedBlackTree {
 }
 
 const gaming = new RedBlackTree();
-gaming.insert("clutch", "Menang atau lolos dari situasi sulit di akhir pertandingan", "clutch");
+gaming.insert("clutch", "Menang atau lolos dari situasi sulit di akhir pertandingan");
 gaming.insert("smurf", "Akun baru milik pemain berpengalaman", null);
-gaming.insert("rage quit", "Meninggalkan permainan karena marah", "defeat");
+gaming.insert("rage quit", "Meninggalkan permainan karena marah");
 gaming.insert("nerf", "Penurunan kekuatan karakter atau item", null);
 gaming.insert("afk", "Jauh dari keyboard atau tidak aktif", null);
-gaming.insert("gank", "Serangan mendadak beberapa pemain terhadap satu lawan", "reflex");
-gaming.insert("respawn", "Memunculkan kembali karakter setelah kalah", "respawn");
+gaming.insert("gank", "Serangan mendadak beberapa pemain terhadap satu lawan");
+gaming.insert("respawn", "Memunculkan kembali karakter setelah kalah");
 gaming.insert("buff", "Peningkatan kekuatan karakter atau item", null);
 gaming.insert("lag", "Keterlambatan respons akibat masalah jaringan", null);
 gaming.insert("ping", "Ukuran waktu respons koneksi ke server", null);
-gaming.insert("carry", "Pemain yang memimpin tim menuju kemenangan", "clutch");
+gaming.insert("carry", "Pemain yang memimpin tim menuju kemenangan");
 gaming.insert("camping", "Menunggu lawan di satu lokasi untuk menyerang", null);
 gaming.insert("grind", "Mengulang aktivitas untuk mendapatkan kemajuan", null);
 gaming.insert("meta", "Strategi atau build yang paling efektif saat ini", null);
@@ -143,18 +143,25 @@ const input = document.querySelector("#searchInput");
 const title = document.querySelector("#recipeTitle");
 const ingredients = document.querySelector("#recipeIngredients");
 const steps = document.querySelector("#recipeSteps");
-const emptyState = document.querySelector("#emptyState");
+const recipeCard = document.querySelector("#recipeCard");
 const result = document.querySelector("#recipeResult");
-const wordList = document.querySelector("#wordList");
 const overlay = document.querySelector("#eggOverlay");
 const eggKicker = document.querySelector("#eggKicker");
 const eggTitle = document.querySelector("#eggTitle");
 const eggArt = document.querySelector("#eggArt");
 const eggMessage = document.querySelector("#eggMessage");
+const eggStage = document.querySelector("#eggStage");
+const eggControls = document.querySelector("#eggControls");
+const eggHint = document.querySelector("#eggHint");
+const eggAction = document.querySelector("#eggAction");
 const reflexArena = document.querySelector("#reflexArena");
 const reflexCountdown = document.querySelector("#reflexCountdown");
 const reflexTarget = document.querySelector("#reflexTarget");
 let reflexInterval = null;
+let effectTimers = [];
+let comboCount = 1;
+let comboTimeout = null;
+let audioContext = null;
 
 const eggEvents = {
   clutch: {
@@ -204,35 +211,211 @@ const eggEvents = {
     title: "CHEAT CODE?",
     art: "↑ ↑ ↓ ↓ ← → ← →",
     message: "Kode rahasia ditemukan. Kamu benar-benar gamer sejati."
+  },
+  ultimate: {
+    kicker: "POWER UP",
+    title: "ULTIMATE READY!",
+    art: "✦ CHARGING ✦",
+    message: "Energi penuh! Saatnya membalikkan keadaan."
+  },
+  glitch: {
+    kicker: "SIGNAL LOST",
+    title: "GLITCH!",
+    art: "#@%&  SYSTEM ERROR  &%#@",
+    message: "Realitas game sempat tersendat. Sinkronisasi ulang..."
+  },
+  lootbox: {
+    kicker: "MYSTERY DROP",
+    title: "LOOT BOX",
+    art: "🎁",
+    message: "Peti terbuka! Hasil undianmu:"
+  },
+  paytowin: {
+    kicker: "MICROTRANSACTION",
+    title: "PAY TO WIN",
+    art: "Rp0",
+    message: "Skill? Tidak perlu. Dompet yang menang."
+  },
+  ace: {
+    kicker: "ROUND COMPLETE",
+    title: "ACE!",
+    art: "★★★★★",
+    message: "Lima target, satu pemain. Satu ronde yang sempurna."
+  },
+  wipe: {
+    kicker: "MATCH RESULT",
+    title: "TEAM WIPED",
+    art: "Coba lagi nanti.",
+    message: "Seluruh tim tumbang. Atur strategi dan coba lagi."
+  },
+  speedrun: {
+    kicker: "SPLIT COMPLETE",
+    title: "NEW WORLD RECORD!",
+    art: "00:00.00",
+    message: "Rekor baru! Bahkan loading screen belum selesai."
+  },
+  toxic: {
+    kicker: "CHAT ALERT",
+    title: "TOXIC LOBBY",
+    art: "MUTE ALL",
+    message: "Chat sedang ramai. Kamu bisa membungkam semuanya."
+  },
+  combo: {
+    kicker: "INPUT COMBO",
+    title: "COMBO x1",
+    art: "ENTER!",
+    message: "Tekan Enter berulang kali untuk membangun combo."
   }
 };
 
-function renderWordList() {
-  gaming.allKeys().forEach((key) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "word-chip";
-    button.textContent = key;
-    button.addEventListener("click", () => search(key));
-    wordList.appendChild(button);
-  });
-}
+const eggScenes = {
+  headshot: '<div class="scope"><span></span></div><strong class="scene-title">HEADSHOT!</strong><i class="screen-flash"></i>',
+  ultimate: '<div class="pixel-hero">▲</div><div class="energy-bar"><span></span></div><i class="ultimate-beam"></i><strong class="scene-title">ULTIMATE READY!</strong>',
+  glitch: '<div class="glitch-slices"><span>SIGNAL_0XFF</span><span>G4M3 0V3R</span><span>#@%& NULL</span><span>REALITY.EXE</span><span>GL1TCH</span><span>SYS_ERR</span><span>NO_SIGNAL</span><span>@#%&!</span></div>',
+  lootbox: '<div class="loot-chest"><span>?</span></div><strong class="loot-reward"></strong>',
+  paytowin: '<div class="coin-rain"><i>₿</i><i>●</i><i>₿</i><i>●</i><i>₿</i><i>●</i><i>₿</i></div><strong class="money-counter">Rp0</strong><span class="pixel-buyer">PLAYER</span>',
+  ace: '<div class="ace-targets"><i>☠</i><i>☠</i><i>☠</i><i>☠</i><i>☠</i></div><strong class="ace-badge">ACE!</strong>',
+  wipe: '<div class="wipe-team"><i>●</i><i>●</i><i>●</i><i>●</i></div><strong class="wipe-title">TEAM WIPED</strong>',
+  speedrun: '<strong class="speedrun-clock">00:00.00</strong><div class="speedrun-splits"><span>START</span><span>CHECKPOINT</span><span>FINAL</span></div><span class="speedrun-runner">▶</span><strong class="speedrun-record">NEW WORLD RECORD!</strong>',
+  toxic: '<div class="toxic-bubbles"><i></i><i></i><i></i><i></i></div><div class="chat-window"><span>uninstall aja</span><span>report!</span><span>gg ez</span></div>',
+  combo: '<strong class="combo-number">x1</strong><span class="combo-sparks">✦ ✧ ✦</span>'
+};
 
 function openEgg(type) {
   const event = eggEvents[type];
   if (!event) return;
 
+  stopEggEffects();
+  clearInterval(reflexInterval);
   eggKicker.textContent = event.kicker;
   eggTitle.textContent = event.title;
   eggArt.textContent = event.art;
   eggMessage.textContent = event.message;
   reflexArena.hidden = type !== "reflex";
-  overlay.className = `egg-overlay ${type}`;
+  eggStage.innerHTML = eggScenes[type] || "";
+  eggStage.hidden = !eggScenes[type];
+  eggControls.hidden = type !== "combo" && type !== "toxic";
+  eggAction.hidden = type !== "toxic";
+  eggAction.disabled = false;
+  eggAction.textContent = type === "toxic" ? "Mute All" : "";
+  eggHint.textContent = type === "combo"
+    ? "Tekan Enter untuk menaikkan combo. Jangan diam selama 2 detik!"
+    : "";
+  overlay.className = `egg-overlay ${type}${eggScenes[type] ? " has-scene" : ""}`;
   overlay.hidden = false;
   document.body.classList.add("egg-open");
 
   if (type === "reflex") startReflexGame();
-  else document.querySelector("#eggDismiss").focus();
+  document.querySelector("#eggClose").focus();
+  if (type !== "reflex") startEggEffect(type);
+}
+
+function stopEggEffects() {
+  effectTimers.forEach(({ id, interval }) => {
+    if (interval) clearInterval(id);
+    else clearTimeout(id);
+  });
+  effectTimers = [];
+  clearTimeout(comboTimeout);
+  comboTimeout = null;
+}
+
+function later(callback, delay) {
+  const id = setTimeout(callback, delay);
+  effectTimers.push({ id, interval: false });
+  return id;
+}
+
+function every(callback, delay) {
+  const id = setInterval(callback, delay);
+  effectTimers.push({ id, interval: true });
+  return id;
+}
+
+function playNotes(notes, wave = "sine", spacing = 0.13) {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  try {
+    audioContext = audioContext || new AudioContextClass();
+    audioContext.resume();
+    notes.forEach((frequency, index) => {
+      const start = audioContext.currentTime + index * spacing;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = wave;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.08, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.12);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.13);
+    });
+  } catch (error) {
+    console.warn("Audio Easter egg tidak dapat diputar.", error);
+  }
+}
+
+function startEggEffect(type) {
+  const sounds = {
+    headshot: [180, 880],
+    ultimate: [220, 330, 440, 660, 880],
+    glitch: [800, 170, 620, 130],
+    lootbox: [260, 340, 440, 660, 880],
+    paytowin: [700, 900, 700, 1000],
+    ace: [220, 220, 220, 220, 220, 660, 880],
+    wipe: [440, 370, 300, 220],
+    speedrun: [500, 700, 900, 1100],
+    toxic: [740, 520, 740],
+    combo: [440]
+  };
+  if (sounds[type]) playNotes(sounds[type], type === "glitch" ? "sawtooth" : "square");
+
+  if (type === "lootbox") {
+    const common = Math.random() < 0.08;
+    overlay.classList.add(common ? "loot-common" : "loot-legendary");
+    eggStage.querySelector(".loot-reward").textContent = common
+      ? "Common: Stiker Kosong"
+      : "Legendary: Sendok Bengkok";
+  }
+
+  if (type === "paytowin") {
+    const counter = eggStage.querySelector(".money-counter");
+    const started = Date.now();
+    const interval = every(() => {
+      const progress = Math.min((Date.now() - started) / 2200, 1);
+      counter.textContent = `Rp${Math.floor(progress * 12500000).toLocaleString("id-ID")}`;
+      if (progress === 1) clearInterval(interval);
+    }, 40);
+  }
+
+  if (type === "speedrun") {
+    const clock = eggStage.querySelector(".speedrun-clock");
+    const started = Date.now();
+    const interval = every(() => {
+      const elapsed = Math.min(Date.now() - started, 2200);
+      clock.textContent = `00:${String(Math.floor(elapsed / 10)).padStart(2, "0")}.${String(elapsed % 10).padStart(2, "0")}`;
+      if (elapsed === 2200) clearInterval(interval);
+    }, 35);
+  }
+
+  if (type === "toxic") {
+    eggAction.onclick = () => {
+      eggStage.classList.add("muted");
+      eggMessage.textContent = "Chat dibisukan. Fokus ke permainan!";
+      eggAction.textContent = "Chat dibisukan";
+      eggAction.disabled = true;
+      playNotes([880, 660]);
+    };
+  } else {
+    eggAction.onclick = null;
+  }
+
+  if (type === "combo") {
+    comboCount = 1;
+    eggStage.querySelector(".combo-number").textContent = "x1";
+  }
 }
 
 function startReflexGame() {
@@ -240,7 +423,6 @@ function startReflexGame() {
   reflexCountdown.textContent = seconds;
   reflexTarget.disabled = false;
   reflexTarget.textContent = "HIT!";
-  document.querySelector("#eggDismiss").hidden = true;
   moveReflexTarget();
 
   reflexTarget.onclick = () => {
@@ -250,8 +432,7 @@ function startReflexGame() {
     eggTitle.textContent = "REFLEX MASTER!";
     eggMessage.textContent = "Target kena! Reaction time kamu layak masuk leaderboard.";
     overlay.classList.add("clutch");
-    document.querySelector("#eggDismiss").hidden = false;
-    document.querySelector("#eggDismiss").focus();
+    document.querySelector("#eggClose").focus();
   };
 
   reflexInterval = setInterval(() => {
@@ -264,8 +445,7 @@ function startReflexGame() {
       reflexTarget.textContent = "MISS";
       eggTitle.textContent = "TIME'S UP!";
       eggMessage.textContent = "Target kabur! Coba lagi kalau berani.";
-      document.querySelector("#eggDismiss").hidden = false;
-      document.querySelector("#eggDismiss").focus();
+      document.querySelector("#eggClose").focus();
     }
   }, 1000);
 }
@@ -276,10 +456,14 @@ function moveReflexTarget() {
 }
 
 function closeEgg() {
+  stopEggEffects();
   clearInterval(reflexInterval);
   overlay.hidden = true;
   document.body.classList.remove("egg-open");
-  document.querySelector("#eggDismiss").hidden = false;
+  eggStage.hidden = true;
+  eggStage.innerHTML = "";
+  eggControls.hidden = true;
+  overlay.classList.remove("loot-common", "loot-legendary");
   input.focus();
 }
 
@@ -289,6 +473,16 @@ function secretEgg(key) {
     case "one tap": return "headshot";
     case "boss fight": return "boss";
     case "konami code": return "konami";
+    case "headshot": return "headshot";
+    case "ultimate": return "ultimate";
+    case "glitch": return "glitch";
+    case "loot box": return "lootbox";
+    case "pay to win": return "paytowin";
+    case "ace": return "ace";
+    case "wipe": return "wipe";
+    case "speedrun": return "speedrun";
+    case "toxic": return "toxic";
+    case "combo": return "combo";
     default: return null;
   }
 }
@@ -297,13 +491,14 @@ function search(query) {
   const key = query.trim().toLowerCase();
   if (!key) return;
   input.value = query;
+  document.body.classList.add("has-searched");
+  recipeCard.hidden = false;
 
   const secret = secretEgg(key);
   if (secret) {
     title.textContent = "Secret unlocked!";
     ingredients.textContent = `Easter egg rahasia: ${key}`;
     steps.textContent = "Kamu menemukan event tersembunyi di dalam kamus.";
-    emptyState.hidden = true;
     result.hidden = false;
     openEgg(secret);
     return;
@@ -314,7 +509,6 @@ function search(query) {
     title.textContent = "Istilah tidak ditemukan";
     ingredients.textContent = "Coba istilah lain";
     steps.textContent = `Tidak ada istilah gaming dengan kata "${query}".`;
-    emptyState.hidden = true;
     result.hidden = false;
     return;
   }
@@ -322,9 +516,7 @@ function search(query) {
   title.textContent = key;
   ingredients.textContent = `Arti: ${found.value}`;
   steps.textContent = "Istilah ini umum digunakan dalam permainan dan esports.";
-  emptyState.hidden = true;
   result.hidden = false;
-  if (found.egg) openEgg(found.egg);
 }
 
 form.addEventListener("submit", (event) => {
@@ -333,14 +525,37 @@ form.addEventListener("submit", (event) => {
 });
 
 document.querySelector("#eggClose").addEventListener("click", closeEgg);
-document.querySelector("#eggDismiss").addEventListener("click", closeEgg);
 overlay.addEventListener("click", (event) => {
-  if (event.target === overlay && !document.querySelector("#eggDismiss").hidden)
-    closeEgg();
+  if (event.target === overlay) closeEgg();
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !overlay.hidden && !document.querySelector("#eggDismiss").hidden)
-    closeEgg();
-});
+  if (event.key === "Escape" && !overlay.hidden) closeEgg();
 
-renderWordList();
+  if (event.key === "Enter" && !event.repeat && !overlay.hidden &&
+      overlay.classList.contains("combo")) {
+    event.preventDefault();
+    comboCount = Math.min(comboCount + 1, 10);
+    const counter = eggStage.querySelector(".combo-number");
+    counter.textContent = `x${comboCount}`;
+    eggStage.style.setProperty("--combo-scale", 1 + comboCount * 0.12);
+    eggStage.classList.toggle("combo-max", comboCount === 10);
+    if (comboCount === 10) {
+      eggTitle.textContent = "UNSTOPPABLE!";
+      eggMessage.textContent = "Combo sempurna! Kamu tak terhentikan.";
+      playNotes([440, 550, 660, 880, 1100], "square", 0.08);
+    } else {
+      playNotes([330 + comboCount * 55], "square");
+    }
+
+    clearTimeout(comboTimeout);
+    comboTimeout = setTimeout(() => {
+      comboCount = 1;
+      counter.textContent = "x1";
+      eggStage.classList.remove("combo-max");
+      eggStage.classList.add("combo-break");
+      eggTitle.textContent = "COMBO x1";
+      eggMessage.textContent = "Combo pecah! Tekan Enter lagi untuk mulai ulang.";
+      later(() => eggStage.classList.remove("combo-break"), 500);
+    }, 2000);
+  }
+});

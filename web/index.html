@@ -7,73 +7,48 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Gamers Assemble">
-        <span class="brand-mark">GA</span>
-        <span>Gamers Assemble</span>
-      </a>
-      <div class="status"><span></span> Server online</div>
-    </header>
+    <main class="search-page">
+      <form class="search-box" id="searchForm" role="search">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input id="searchInput" type="search" aria-label="Cari istilah gaming atau esports" placeholder="Cari istilah gaming atau esports..." autocomplete="off">
+        <button type="submit">Cari istilah</button>
+      </form>
 
-    <main>
-      <section class="hero">
-        <p class="eyebrow">ESPORTS DICTIONARY</p>
-        <h1>GG, istilah ini<br>artinya apa?</h1>
-
-        <form class="search-box" id="searchForm">
-          <span class="search-icon" aria-hidden="true"></span>
-          <input id="searchInput" type="search" placeholder="Cari istilah gaming atau esports..." autocomplete="off">
-          <button type="submit">Cari istilah</button>
-        </form>
-
-      </section>
-
-      <section class="content-grid">
-        <article class="recipe-card" id="recipeCard">
+      <article class="recipe-card" id="recipeCard" hidden>
           <div class="card-heading">
             <div>
               <p class="card-kicker">HASIL PENCARIAN</p>
-              <h2 id="recipeTitle">Pilih istilah</h2>
+              <h2 id="recipeTitle"></h2>
             </div>
-            <span class="recipe-badge" id="recipeBadge">PLAYER 1</span>
-          </div>
-          <div id="emptyState" class="empty-state">
-            <div class="plate" aria-hidden="true">▶</div>
-            <p>Cari istilah gaming atau esports.<br>Contoh: clutch, respawn, atau gank.</p>
           </div>
           <div id="recipeResult" class="recipe-result" hidden>
             <p class="ingredients" id="recipeIngredients"></p>
             <div class="steps" id="recipeSteps"></div>
           </div>
-        </article>
-      </section>
-
-      <section class="word-bank" aria-labelledby="wordBankTitle">
-        <div class="word-bank-heading">
-          <p class="card-kicker">GLOSSARY DATABASE</p>
-          <h2 id="wordBankTitle">20 istilah gaming</h2>
-        </div>
-        <div class="word-list" id="wordList"></div>
-      </section>
+      </article>
     </main>
   </div>
 
-  <section class="egg-overlay" id="eggOverlay" role="dialog" aria-modal="true" aria-labelledby="eggTitle" hidden>
+  <section class="egg-overlay" id="eggOverlay" role="dialog" aria-modal="true" aria-label="Easter egg" hidden>
     <div class="egg-screen">
-      <button class="egg-close" id="eggClose" type="button" aria-label="Tutup Easter Egg">×</button>
+      <button class="egg-close" id="eggClose" type="button">EXIT</button>
       <p class="egg-kicker" id="eggKicker">SECRET EVENT</p>
       <h2 id="eggTitle"></h2>
       <div class="egg-art" id="eggArt" aria-hidden="true"></div>
       <p class="egg-message" id="eggMessage"></p>
+      <div class="egg-stage" id="eggStage" aria-hidden="true" hidden></div>
+      <div class="egg-controls" id="eggControls" hidden>
+        <p id="eggHint"></p>
+        <button class="egg-action" id="eggAction" type="button" hidden></button>
+      </div>
       <div class="reflex-arena" id="reflexArena" hidden>
         <span class="reflex-countdown" id="reflexCountdown">5</span>
         <button class="reflex-target" id="reflexTarget" type="button">HIT!</button>
       </div>
-      <button class="egg-dismiss" id="eggDismiss" type="button">LANJUTKAN</button>
     </div>
   </section>
 
