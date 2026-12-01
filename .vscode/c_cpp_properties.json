@@ -1,13 +1,17 @@
 {
   "configurations": [
     {
-      "name": "Linux",
-      "includePath": ["${workspaceFolder}/**", "/usr/include/SDL2"],
+      "name": "Windows (MSYS2 UCRT64)",
+      "includePath": [
+        "${workspaceFolder}/**",
+        "C:/msys64/ucrt64/include",
+        "C:/msys64/ucrt64/include/SDL2"
+      ],
       "defines": [],
-      "compilerPath": "/usr/bin/g++",
+      "compilerPath": "C:/msys64/ucrt64/bin/g++.exe",
       "cStandard": "c17",
       "cppStandard": "c++17",
-      "intelliSenseMode": "linux-gcc-x64"
+      "intelliSenseMode": "windows-gcc-x64"
     }
   ],
   "version": 4

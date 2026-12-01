@@ -18,3 +18,4 @@ farming|Mengumpulkan gold, XP, atau sumber daya
 feed|Sering tereliminasi hingga memberi keuntungan lawan
 noob|Pemain baru atau belum mahir bermain
 cooldown|Waktu tunggu sebelum skill dapat digunakan lagi
+gg|Good Gameee
