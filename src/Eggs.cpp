@@ -958,12 +958,13 @@ void HeadshotEgg::render(const EggContext& ctx) const {
              ImVec2(scope.x + radius * 0.70f, scope.y + radius * 0.42f),
              EggFx::fade(UiColor::muted, 0.7f), "4.0x");
 
-    if (shot && life > 0.0f) {
+    if (shot && bodyAlpha > 0.01f) {
         float pop = EggFx::easeOutBack(clampf((shotAge - 0.06f) / 0.30f, 0.0f, 1.0f));
         float size = s.px(22.0f) * (0.85f + 0.15f * pop);
         drawTextCentered(d, gFonts.bodyBold, size, s.x(0.24f),
                          s.top() + s.height() * 0.50f,
-                         EggFx::fade(UiColor::danger, clampf(pop, 0.0f, 1.0f) * life),
+                         EggFx::fade(UiColor::danger,
+                                     clampf(pop, 0.0f, 1.0f) * bodyAlpha),
                          "HEADSHOT  +100");
     }
 }
@@ -1887,6 +1888,11 @@ void WipeEgg::render(const EggContext& ctx) const {
     float floorY = s.bottom() - s.height() * 0.10f;
     d->AddLine(ImVec2(s.left(), floorY), ImVec2(s.right(), floorY),
                IM_COL32(80, 100, 140, 90), std::max(1.0f, s.scale));
+
+    // Watermark besar yang samar mengisi ruang kosong di atas jasad.
+    drawTextCentered(d, gFonts.serif, std::min(s.px(150.0f), s.width() * 0.16f),
+                     s.midX(), s.midY() - s.height() * 0.10f,
+                     EggFx::fade(UiColor::danger, 0.07f), "DEFEAT");
 
     const int n = 4;
     float figH = s.height() * 0.38f;
