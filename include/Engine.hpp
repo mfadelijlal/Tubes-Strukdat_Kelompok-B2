@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "EggRegistry.hpp"
 #include "HashMap.hpp"
 #include "RedBlackTree.hpp"
 
@@ -30,6 +31,9 @@ struct SearchResult {
     bool found = false;
     std::string translation;
 
+    // Non-owning: instance dimiliki oleh EggRegistry.
+    EasterEgg* gimmick = nullptr;
+
     std::vector<TraceStep> trace;
     int depth = -1;
 
@@ -43,6 +47,8 @@ struct SearchResult {
 
 class DictionaryEngine {
 public:
+    DictionaryEngine();
+
     bool insert(const std::string& key, const std::string& value, bool secret = false);
     void finalize();
 
@@ -64,7 +70,14 @@ public:
     size_t size() const { return dictionaryKeys.size(); }
     size_t secretCount() const { return secretKeys.size(); }
 
+    EggRegistry& eggs() { return eggRegistry; }
+    const EggRegistry& eggs() const { return eggRegistry; }
+
 private:
+    // Deklarasi paling awal agar dihancurkan paling akhir: registry adalah
+    // satu-satunya pemilik EasterEgg*, sementara node tree/hash non-owning.
+    EggRegistry eggRegistry;
+
     RedBlackTree tree;
     CustomHashMap hash;
     std::vector<std::string> dictionaryKeys;

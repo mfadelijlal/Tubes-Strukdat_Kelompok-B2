@@ -130,7 +130,8 @@ private:
             return;
         clear(node->left);
         clear(node->right);
-        delete node->gimmick;
+        // gimmick adalah pointer non-owning; EggRegistry yang menghapusnya.
+        // Node yang sama juga dipakai Hash Map, jadi delete di sini = double free.
         delete node;
     }
 
@@ -204,10 +205,7 @@ public:
         Node* existing = searchNode(key);
         if (existing != nil) {
             existing->translation = translation;
-            if (existing->gimmick != gimmick) {
-                delete existing->gimmick;
-                existing->gimmick = gimmick;
-            }
+            existing->gimmick = gimmick;
             return false;
         }
 

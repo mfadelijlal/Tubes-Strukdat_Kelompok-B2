@@ -1,19 +1,7 @@
 #pragma once
 
-#include <string>
+class EggRegistry;
 
-struct EggEvent {
-    std::string type;
-    std::string kicker;
-    std::string title;
-    std::string art;
-    std::string message;
-    bool hasScene = false;
-};
-
-const EggEvent* findEggEvent(const std::string& type);
-
-// nullptr bila bukan kata rahasia.
-const char* secretEggType(const std::string& key);
-
-void triggerEgg(const std::string& type);
+// Mendaftarkan seluruh frasa rahasia ke registry.
+// Dipanggil sekali oleh constructor DictionaryEngine.
+void registerAllEggs(EggRegistry& registry);

@@ -54,7 +54,7 @@ private:
 
             while (node != nullptr) {
                 Node* next = node->next;
-                delete node->gimmick;
+                // gimmick non-owning; dimiliki EggRegistry (hindari double free).
                 delete node;
                 node = next;
             }
@@ -85,12 +85,7 @@ public:
         for (Node* node = buckets[index]; node != nullptr; node = node->next) {
             if (node->key == key) {
                 node->translation = translation;
-
-                if (node->gimmick != gimmick) {
-                    delete node->gimmick;
-                    node->gimmick = gimmick;
-                }
-
+                node->gimmick = gimmick;
                 return false;
             }
         }

@@ -3,11 +3,19 @@
 #include <algorithm>
 #include <chrono>
 
+#include "EggEvents.hpp"
+
+DictionaryEngine::DictionaryEngine() {
+    registerAllEggs(eggRegistry);
+}
+
 bool DictionaryEngine::insert(const std::string& key, const std::string& value, bool secret) {
     size_t bucketsBefore = hash.bucketCount();
 
-    bool inserted = tree.insert(key, value);
-    hash.insert(key, value);
+    EasterEgg* gimmick = secret ? eggRegistry.find(key) : nullptr;
+
+    bool inserted = tree.insert(key, value, gimmick);
+    hash.insert(key, value, gimmick);
 
     if (inserted) {
         allKeys.push_back(key);
@@ -60,6 +68,7 @@ const SearchResult& DictionaryEngine::search(const std::string& key) {
         lastSearchResult.found = tree.searchTraced(
             key, lastSearchResult.translation, gimmick, steps, depth);
         lastSearchResult.depth = depth;
+        lastSearchResult.gimmick = gimmick;
 
         for (const RedBlackTree::SearchStep& step : steps) {
             char direction = '^';
@@ -76,6 +85,7 @@ const SearchResult& DictionaryEngine::search(const std::string& key) {
         EasterEgg* gimmick = nullptr;
 
         lastSearchResult.found = hash.search(key, lastSearchResult.translation, gimmick);
+        lastSearchResult.gimmick = gimmick;
         lastSearchResult.bucketIndex = hash.bucketIndex(key);
         lastSearchResult.chainLength = hash.chainLength(key);
         lastSearchResult.bucketCount = hash.bucketCount();

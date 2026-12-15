@@ -22,12 +22,22 @@ Istilah dan arti disimpan bersama di [`data/gaming_terms.txt`](data/gaming_terms
 
 ## Easter Egg
 
-Istilah kamus biasa hanya menampilkan penjelasan. Easter Egg layar penuh hanya muncul saat mencari frasa rahasia berikut:
+Setiap aksi Easter Egg adalah class turunan dari abstract `EasterEgg` (lihat
+[`include/Eggs.hpp`](include/Eggs.hpp)); efek dipilih lewat virtual dispatch,
+bukan rantai `if (key == ...)`. Instance dimiliki oleh `EggRegistry`, sedangkan
+node Red-Black Tree dan Hash Map hanya menyimpan pointer non-owning.
+
+Istilah kamus biasa hanya menampilkan penjelasan. Easter Egg layar penuh muncul
+saat mencari frasa rahasia berikut:
+- `clutch or kick` (clutch)
+- `defeat` (defeat)
+- `respawn point` (respawn)
+- `reflex` (reflex)
 - `gg ez`
 - `one tap`
+- `headshot`
 - `boss fight`
 - `konami code`
-- `headshot`
 - `ultimate`
 - `glitch`
 - `loot box`
@@ -37,6 +47,10 @@ Istilah kamus biasa hanya menampilkan penjelasan. Easter Egg layar penuh hanya m
 - `speedrun`
 - `toxic`
 - `combo`
+
+`clutch` dan `respawn` sengaja tidak dipakai sebagai frasa rahasia karena
+keduanya sudah menjadi istilah kamus; pemicunya memakai frasa yang lebih
+spesifik agar pencarian istilah normal tetap berfungsi.
 
 Cari kata rahasia tersebut untuk memunculkan animasi Easter Egg yang memenuhi layar. Keluar dengan tombol **EXIT** atau `Esc`.
 

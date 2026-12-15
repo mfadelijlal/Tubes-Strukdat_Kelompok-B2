@@ -8,6 +8,8 @@ SRC_DIRS = src libs/imgui
 SRCS = src/main.cpp \
        src/Dictionary.cpp \
        src/EggEvents.cpp \
+       src/EggRegistry.cpp \
+       src/Eggs.cpp \
        src/Engine.cpp \
        src/UiTheme.cpp \
        src/WebUi.cpp \

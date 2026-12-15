@@ -18,16 +18,6 @@ inline bool showAbout = false;
 inline bool showGlossary = false;
 inline bool showPanels = false;
 
+// State UI untuk overlay egg. Metadata dan state per-egg sekarang tinggal
+// di class turunan EasterEgg (lihat include/Eggs.hpp).
 inline bool showEgg = false;
-inline std::string eggType;
-inline std::string eggKicker;
-inline std::string eggTitle;
-inline std::string eggArt;
-inline std::string eggMessage;
-inline bool eggHasScene = false;
-
-inline double eggOpenedAt = 0.0;
-inline bool eggToxicMuted = false;
-inline int comboCount = 1;
-inline double comboLastAt = 0.0;
-inline int lootRoll = 1; // 0 = common, 1 = legendary
