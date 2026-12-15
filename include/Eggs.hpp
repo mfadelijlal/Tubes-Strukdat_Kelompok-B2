@@ -4,9 +4,6 @@
 
 #include "EasterEgg.hpp"
 
-// Satu class per aksi Easter Egg. Metadata (kicker/title/art/message/scene)
-// diisi di constructor dari data yang dulu berada di array kEvents[].
-// State yang dulu global (combo, mute, loot roll) sekarang menjadi member.
 
 class ClutchEgg : public EasterEgg {
 public:
@@ -122,6 +119,7 @@ public:
 
 private:
     bool muted = false;
+    double mutedAt = -10.0;
 };
 
 class ComboEgg : public EasterEgg {
@@ -137,5 +135,7 @@ public:
 private:
     int count = 1;
     double lastAt = 0.0;
+    double hitAt = -10.0;
+    double brokeAt = -10.0;
     bool broken = false;
 };

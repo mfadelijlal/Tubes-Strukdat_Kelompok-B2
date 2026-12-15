@@ -11,7 +11,6 @@ void EggRegistry::add(const std::string& phrase, EasterEgg* egg) {
     if (!egg || phrase.empty())
         return;
 
-    // Satu instance bisa dipakai beberapa frasa; simpan hanya sekali.
     if (std::find(owned.begin(), owned.end(), egg) == owned.end())
         owned.push_back(egg);
 

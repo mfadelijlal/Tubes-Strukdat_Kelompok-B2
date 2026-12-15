@@ -9,8 +9,6 @@
 
 #include "UiTheme.hpp"
 
-// Helper gambar bersama antara WebUi dan class-class Easter Egg.
-// Sebelumnya semua fungsi ini tinggal di anonymous namespace WebUi.cpp.
 
 inline constexpr ImU32 kGlitchRed = IM_COL32(255, 23, 77, 255);
 inline constexpr ImU32 kGlitchBlue = IM_COL32(22, 186, 255, 255);
@@ -135,34 +133,6 @@ inline std::vector<std::string> wrapWords(
 
     lines.push_back(current);
     return lines;
-}
-
-inline void drawMultilineCentered(
-    ImDrawList* draw,
-    ImFont* font,
-    float size,
-    float centerX,
-    float y,
-    ImU32 color,
-    const std::string& text
-) {
-    std::string line;
-    float lineHeight = calcText(font, size, "Ag").y;
-
-    for (size_t i = 0; i <= text.size(); ++i) {
-        if (i == text.size() || text[i] == '\n') {
-            if (!line.empty()) {
-                drawTextCentered(draw, font, size, centerX + 1.0f, y + 1.0f,
-                    IM_COL32(255, 230, 109, 45), line);
-                drawTextCentered(draw, font, size, centerX, y, color, line);
-            }
-            line.clear();
-            y += lineHeight;
-        }
-        else {
-            line.push_back(text[i]);
-        }
-    }
 }
 
 inline std::string formatRupiah(long long amount) {

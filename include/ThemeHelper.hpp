@@ -21,7 +21,6 @@ public:
         colors[ImGuiCol_CheckMark]      = ImVec4(0.00f, 1.00f, 0.20f, 1.00f);
     }
 
-    // Tema 2: Gamers Assemble (Cyberpunk Neon / Retro Arcade)
     static void applyGamerTheme() {
         ImGuiStyle& style = ImGui::GetStyle();
         style.WindowRounding = 4.0f;

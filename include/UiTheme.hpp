@@ -41,6 +41,5 @@ struct AppFonts {
 extern AppFonts gFonts;
 
 namespace UiTheme {
-// Harus dipanggil setelah ImGui::CreateContext().
 void init();
 }

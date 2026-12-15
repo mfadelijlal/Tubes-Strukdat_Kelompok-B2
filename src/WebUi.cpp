@@ -1806,10 +1806,27 @@ void drawOverlay(DictionaryEngine& engine) {
         draw->AddLine(ImVec2(0, sy), ImVec2(size.x, sy), IM_COL32(56, 255, 179, 10), 1.0f);
 
     ImU32 accent = egg->accent();
-    draw->AddRect(ImVec2(8, 8), ImVec2(size.x - 8, size.y - 8), accent, 0.0f, 2.0f);
 
     if (ImGui::IsKeyPressed(ImGuiKey_Escape, false))
         showEgg = false;
+
+    double now = ImGui::GetTime();
+    double elapsed = now - registry.activeSince();
+
+    EggContext ctx;
+    ctx.draw = draw;
+    ctx.pos = ImVec2(0.0f, 0.0f);
+    ctx.size = size;
+    ctx.elapsed = elapsed;
+    ctx.now = now;
+    ctx.enterPressed = elapsed > 0.15 && ImGui::IsKeyPressed(ImGuiKey_Enter, false);
+
+    // Combo membaca Enter dan timeout di sini; egg lain tidak melakukan apa-apa.
+    egg->update(ctx);
+
+    // Scene digambar lebih dulu supaya tombol EXIT dan teks overlay tetap di atasnya.
+    registry.render(ctx);
+    draw->AddRect(ImVec2(8, 8), ImVec2(size.x - 8, size.y - 8), accent, 0.0f, 2.0f);
 
     ImGui::PushFont(gFonts.bodyBold, 13.0f);
     float exitWidth = calcText(gFonts.bodyBold, 13.0f, "EXIT").x + 32.0f;
@@ -1837,31 +1854,12 @@ void drawOverlay(DictionaryEngine& engine) {
     if (exitClicked)
         showEgg = false;
 
-    double now = ImGui::GetTime();
-    double elapsed = now - registry.activeSince();
-
-    EggContext ctx;
-    ctx.draw = draw;
-    ctx.pos = ImVec2(0.0f, 0.0f);
-    ctx.size = size;
-    ctx.elapsed = elapsed;
-    ctx.now = now;
-    ctx.enterPressed = elapsed > 0.15 && ImGui::IsKeyPressed(ImGuiKey_Enter, false);
-
-    // Combo membaca Enter dan timeout di sini; egg lain tidak melakukan apa-apa.
-    egg->update(ctx);
-
     float contentWidth = std::min(680.0f, size.x - 44.0f);
     float centerX = size.x * 0.5f;
 
     std::string kickerText = egg->kicker();
     std::string displayTitle = egg->title();
-    std::string displayArt = egg->art();
     std::string displayMessage = egg->message();
-
-    ImGui::PushFont(gFonts.bodyBold, 12.0f);
-    ImVec2 kickerSize = calcText(gFonts.bodyBold, 12.0f, kickerText);
-    ImGui::PopFont();
 
     float titleFontSize = 56.0f;
     ImGui::PushFont(gFonts.serif, titleFontSize);
@@ -1873,10 +1871,6 @@ void drawOverlay(DictionaryEngine& engine) {
     }
     ImGui::PopFont();
 
-    ImGui::PushFont(gFonts.mono, 30.0f);
-    ImVec2 artSize = calcText(gFonts.mono, 30.0f, displayArt);
-    ImGui::PopFont();
-
     ImGui::PushFont(gFonts.body, 16.0f);
     std::vector<std::string> messageLines = wrapWords(gFonts.body, 16.0f, displayMessage, contentWidth);
     float messageLineHeight = calcText(gFonts.body, 16.0f, "Ag").y;
@@ -1884,28 +1878,9 @@ void drawOverlay(DictionaryEngine& engine) {
 
     float messageHeight = messageLines.size() * messageLineHeight;
 
-    float kickerY;
-    float titleY;
-    float artY = 0.0f;
-    float messageY;
-
-    if (egg->hasScene()) {
-        registry.render(ctx);
-        draw->AddRect(ImVec2(8, 8), ImVec2(size.x - 8, size.y - 8), accent, 0.0f, 2.0f);
-
-        kickerY = size.y * 0.03f;
-        titleY = size.y * 0.08f;
-        messageY = size.y * 0.23f;
-    }
-    else {
-        float totalHeight = kickerSize.y + 16.0f + titleSize.y + 22.0f
-            + artSize.y + 20.0f + messageHeight;
-
-        kickerY = std::max(24.0f, (size.y - totalHeight) * 0.5f);
-        titleY = kickerY + kickerSize.y + 16.0f;
-        artY = titleY + titleSize.y + 22.0f;
-        messageY = artY + artSize.y + 20.0f;
-    }
+    float kickerY = size.y * 0.03f;
+    float titleY = size.y * 0.08f;
+    float messageY = size.y * 0.23f;
 
     ImGui::PushFont(gFonts.bodyBold, 12.0f);
 
@@ -1941,12 +1916,6 @@ void drawOverlay(DictionaryEngine& engine) {
 
     ImGui::PopFont();
 
-    if (!egg->hasScene()) {
-        ImGui::PushFont(gFonts.mono, 30.0f);
-        drawMultilineCentered(draw, gFonts.mono, 30.0f, centerX, artY, UiColor::yellow, displayArt);
-        ImGui::PopFont();
-    }
-
     ImGui::PushFont(gFonts.body, 16.0f);
 
     float lineY = messageY;
@@ -1962,12 +1931,7 @@ void drawOverlay(DictionaryEngine& engine) {
     }
     ImGui::PopFont();
 
-    float y;
-
-    if (egg->hasScene())
-        y = std::max(messageY + messageHeight + 18.0f, size.y * 0.96f - 40.0f);
-    else
-        y = messageY + messageHeight + 18.0f;
+    float y = std::max(messageY + messageHeight + 18.0f, size.y * 0.96f - 40.0f);
 
     egg->drawFooter(ctx, y);
 

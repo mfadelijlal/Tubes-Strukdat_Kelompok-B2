@@ -31,7 +31,6 @@ struct SearchResult {
     bool found = false;
     std::string translation;
 
-    // Non-owning: instance dimiliki oleh EggRegistry.
     EasterEgg* gimmick = nullptr;
 
     std::vector<TraceStep> trace;
@@ -74,8 +73,7 @@ public:
     const EggRegistry& eggs() const { return eggRegistry; }
 
 private:
-    // Deklarasi paling awal agar dihancurkan paling akhir: registry adalah
-    // satu-satunya pemilik EasterEgg*, sementara node tree/hash non-owning.
+
     EggRegistry eggRegistry;
 
     RedBlackTree tree;

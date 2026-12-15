@@ -18,6 +18,5 @@ inline bool showAbout = false;
 inline bool showGlossary = false;
 inline bool showPanels = false;
 
-// State UI untuk overlay egg. Metadata dan state per-egg sekarang tinggal
-// di class turunan EasterEgg (lihat include/Eggs.hpp).
+
 inline bool showEgg = false;

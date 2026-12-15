@@ -2,8 +2,7 @@
 
 #include "imgui.h"
 
-// Data yang dibutuhkan sebuah egg untuk menggambar dirinya sendiri.
-// elapsed = detik sejak egg dipicu, now = ImGui::GetTime().
+
 struct EggContext {
     ImDrawList* draw = nullptr;
     ImVec2 pos = ImVec2(0.0f, 0.0f);

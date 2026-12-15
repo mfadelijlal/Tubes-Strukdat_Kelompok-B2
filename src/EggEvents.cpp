@@ -4,9 +4,7 @@
 #include "Eggs.hpp"
 
 void registerAllEggs(EggRegistry& registry) {
-    // Frasa dibuat unik terhadap kamus biasa: "clutch" dan "respawn" sudah
-    // menjadi istilah kamus, jadi pemicunya memakai frasa yang lebih spesifik
-    // agar pencarian istilah normal tidak ikut tertutup.
+   
     registry.add("clutch or kick", new ClutchEgg());
     registry.add("defeat", new DefeatEgg());
     registry.add("respawn point", new RespawnEgg());
@@ -14,7 +12,6 @@ void registerAllEggs(EggRegistry& registry) {
 
     registry.add("gg ez", new GgEgg());
 
-    // Dua frasa berbagi satu instance HeadshotEgg.
     HeadshotEgg* headshot = new HeadshotEgg();
     registry.add("one tap", headshot);
     registry.add("headshot", headshot);
